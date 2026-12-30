@@ -8,6 +8,7 @@
     @include('appointments.partials._header', [
         'title' => 'OPD Appointments',
         'subtitle' => 'Manage out-patient department appointments',
+        'total' => $appointments->total(),
         'actions' => [
             [
                 'label' => '➕ New Appointment',

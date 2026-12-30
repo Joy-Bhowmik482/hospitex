@@ -15,13 +15,37 @@ class InvoiceController extends Controller
     /* =======================
         LIST
     ======================= */
-    public function index()
+    public function index(Request $request)
     {
-        $invoices = Invoice::with('patient', 'admission')
-            ->orderByDesc('id')
-            ->paginate(10);
+        $query = Invoice::with('patient', 'admission');
+        $search = trim((string) $request->query('search', ''));
 
-        return view('invoices.list', compact('invoices'));
+        if ($request->query('status') === 'open') {
+            $query->whereIn('status', ['Unpaid', 'Partial']);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($invoices) use ($search): void {
+                $invoices->where('invoice_no', 'like', '%'.$search.'%')
+                    ->orWhere('status', 'like', '%'.$search.'%')
+                    ->orWhereHas('patient', function ($patients) use ($search): void {
+                        $patients->where('first_name', 'like', '%'.$search.'%')
+                            ->orWhere('last_name', 'like', '%'.$search.'%')
+                            ->orWhere('email', 'like', '%'.$search.'%');
+                    });
+            });
+        }
+
+        $invoices = $query
+            ->orderByDesc('id')
+            ->paginate($this->perPage($request))
+            ->withQueryString();
+
+        return view('invoices.list', [
+            'invoices' => $invoices,
+            'openStatusFilter' => $request->query('status') === 'open',
+            'search' => $search,
+        ]);
     }
 
     /* =======================

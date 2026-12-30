@@ -8,9 +8,9 @@ use Illuminate\Http\Request;
 
 class StaffController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $staff = Staff::with('department')->get();
+        $staff = Staff::with('department')->orderBy('id')->paginate($this->perPage($request))->withQueryString();
         return view('staff.index', compact('staff'));
     }
 

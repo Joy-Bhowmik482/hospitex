@@ -3,6 +3,10 @@
         Options -MultiViews -Indexes
     </IfModule>
 
+    <IfModule php_module>
+        php_flag display_errors Off
+    </IfModule>
+
     RewriteEngine On
 
     # Handle Authorization Header

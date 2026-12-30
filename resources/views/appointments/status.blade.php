@@ -8,6 +8,7 @@
     @include('appointments.partials._header', [
         'title' => 'Appointment Status',
         'subtitle' => 'View and manage appointments by status',
+        'total' => $appointments->total(),
         'actions' => [
             [
                 'label' => '➕ New Appointment',

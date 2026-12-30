@@ -4,26 +4,26 @@
 
 <div class="max-w-7xl mx-auto">
     <!-- Page Header -->
-    <div class="mb-8">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="text-3xl font-bold text-slate-800 mb-2">Stock Movements</h2>
+    <div class="mb-8 listing-page-header">
+        <div class="listing-page-heading">
+            <div class="listing-page-copy">
+                <span class="listing-page-eyebrow">Inventory</span>
+                <h1 class="text-3xl font-bold text-slate-800 mb-2">Stock Movements</h1>
                 <p class="text-slate-600">Track all inventory transactions and stock movements across the hospital</p>
             </div>
-            <div class="flex gap-3">
-                <button class="bg-slate-100 text-slate-700 font-semibold py-3 px-4 rounded-lg hover:bg-slate-200 transition flex items-center gap-2">
+            <div class="listing-page-actions flex gap-3">
+                <div class="listing-header-total" aria-label="{{ number_format($movements->total()) }} stock movements">
+                    <strong>{{ number_format($movements->total()) }}</strong>
+                    <span>stock movements</span>
+                </div>
+                <button type="button" class="listing-secondary-action">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                     </svg>
                     Export
                 </button>
-                <button class="bg-slate-100 text-slate-700 font-semibold py-3 px-4 rounded-lg hover:bg-slate-200 transition flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
-                    </svg>
-                    Print
-                </button>
-                <a href="{{ route('inventory-movements.create') }}" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:shadow-lg transform hover:-translate-y-0.5 transition duration-200 flex items-center gap-2">
+                <x-print-button class="listing-secondary-action" />
+                <a href="{{ route('inventory-movements.create') }}" class="listing-primary-action">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                     </svg>
@@ -39,7 +39,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-slate-600">Total Movements</p>
-                    <p class="text-2xl font-bold text-slate-800">{{ $movements->count() }}</p>
+                    <p class="text-2xl font-bold text-slate-800">{{ $totalMovements }}</p>
                 </div>
                 <div class="bg-blue-100 p-3 rounded-lg">
                     <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -53,7 +53,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-slate-600">Stock In</p>
-                    <p class="text-2xl font-bold text-green-600">{{ $movements->where('type', 'IN')->count() }}</p>
+                    <p class="text-2xl font-bold text-green-600">{{ $stockInCount }}</p>
                 </div>
                 <div class="bg-green-100 p-3 rounded-lg">
                     <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -67,7 +67,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-slate-600">Stock Out</p>
-                    <p class="text-2xl font-bold text-red-600">{{ $movements->where('type', 'OUT')->count() }}</p>
+                    <p class="text-2xl font-bold text-red-600">{{ $stockOutCount }}</p>
                 </div>
                 <div class="bg-red-100 p-3 rounded-lg">
                     <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -81,7 +81,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-slate-600">This Month</p>
-                    <p class="text-2xl font-bold text-indigo-600">{{ $movements->where('created_at', '>=', now()->startOfMonth())->count() }}</p>
+                    <p class="text-2xl font-bold text-indigo-600">{{ $thisMonthCount }}</p>
                 </div>
                 <div class="bg-indigo-100 p-3 rounded-lg">
                     <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -96,7 +96,7 @@
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
         <h3 class="text-lg font-semibold text-slate-800 mb-4">Recent Activity</h3>
         <div class="space-y-4">
-            @forelse($movements->take(5) as $movement)
+            @forelse($recentMovements as $movement)
             <div class="flex items-start gap-4 pb-4 border-b border-slate-100 last:border-b-0">
                 <div class="flex-shrink-0">
                     <div class="w-10 h-10 rounded-full flex items-center justify-center
@@ -147,11 +147,12 @@
             </div>
             @endforelse
         </div>
-        @if($movements->count() > 5)
+        @if($totalMovements > 5)
         <div class="mt-4 text-center">
-            <button class="text-blue-600 hover:text-blue-800 text-sm font-medium">View All Movements</button>
+            <a href="{{ route('inventory-movements.index') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">View All Movements</a>
         </div>
         @endif
+        <x-pagination :paginator="$movements" label="stock movements" />
     </div>
 
     <!-- Search and Filter Section -->

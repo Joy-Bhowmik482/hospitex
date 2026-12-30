@@ -11,10 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('reports') || Schema::hasColumn('reports', 'is_favorite')) {
+            return;
+        }
+
         Schema::table('reports', function (Blueprint $table) {
-            if (!Schema::hasColumn('reports', 'is_favorite')) {
-                $table->boolean('is_favorite')->default(false)->after('data');
-            }
+            $table->boolean('is_favorite')->default(false)->after('data');
         });
     }
 
@@ -23,10 +25,12 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (!Schema::hasTable('reports') || !Schema::hasColumn('reports', 'is_favorite')) {
+            return;
+        }
+
         Schema::table('reports', function (Blueprint $table) {
-            if (Schema::hasColumn('reports', 'is_favorite')) {
-                $table->dropColumn('is_favorite');
-            }
+            $table->dropColumn('is_favorite');
         });
     }
 };

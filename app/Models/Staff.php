@@ -12,7 +12,7 @@ class Staff extends BaseModel
     protected $table = 'staff';
 
     protected $fillable = [
-        'name', 'department_id', 'designation', 'joining_date', 'salary', 'is_active',
+        'user_id', 'name', 'department_id', 'designation', 'joining_date', 'salary', 'is_active',
     ];
 
     protected $casts = [

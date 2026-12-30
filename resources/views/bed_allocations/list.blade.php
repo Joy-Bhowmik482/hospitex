@@ -3,16 +3,15 @@
 @section('content')
 
 <div class="max-w-7xl mx-auto">
-    <!-- Page Header -->
-    <div class="mb-8 flex items-center justify-between">
-        <div>
-            <h2 class="text-3xl font-bold text-slate-800 mb-2">Bed Allocations</h2>
-            <p class="text-slate-600">Manage bed allocations and transfers.</p>
-        </div>
-        <a href="{{ route('bed-allocations.create') }}" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:shadow-lg transform hover:-translate-y-0.5 transition duration-200">
-            + Allocate Bed
-        </a>
-    </div>
+    <x-listing-header
+        title="Bed Allocations"
+        description="Manage bed allocations and transfers."
+        section="Admissions"
+        :total="$allocations->total()"
+        record-label="bed allocation"
+        :create-url="route('bed-allocations.create')"
+        create-label="Allocate Bed"
+    />
 
     <!-- Success Message -->
     @if (session('success'))
@@ -89,4 +88,5 @@
     @endif
 </div>
 
+<x-pagination :paginator="$allocations" label="bed allocations" />
 @endsection

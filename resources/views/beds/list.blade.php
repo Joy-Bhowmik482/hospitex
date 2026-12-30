@@ -3,16 +3,15 @@
 @section('content')
 
 <div class="max-w-7xl mx-auto">
-    <!-- Page Header -->
-    <div class="mb-8 flex items-center justify-between">
-        <div>
-            <h2 class="text-3xl font-bold text-slate-800 mb-2">Bed Management</h2>
-            <p class="text-slate-600">Manage all beds and their availability status.</p>
-        </div>
-        <a href="{{ route('beds.create') }}" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:shadow-lg transform hover:-translate-y-0.5 transition duration-200">
-            + Add New Bed
-        </a>
-    </div>
+    <x-listing-header
+        title="Bed Management"
+        section="Inpatient care"
+        description="Monitor bed availability and room assignments."
+        :total="$beds->total()"
+        record-label="bed"
+        :create-url="route('beds.create')"
+        create-label="Add bed"
+    />
 
     <!-- Success Message -->
     @if (session('success'))
@@ -24,14 +23,12 @@
 
     <!-- No Beds Message -->
     @if ($beds->isEmpty())
-        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-12 text-center">
-            <div class="text-6xl mb-4">🛏️</div>
-            <h3 class="text-xl font-semibold text-slate-800 mb-2">No Beds Found</h3>
-            <p class="text-slate-600 mb-6">There are no beds in the system yet. Click the button below to add a new bed.</p>
-            <a href="{{ route('beds.create') }}" class="inline-block bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-2 px-6 rounded-lg hover:shadow-lg transition">
-                Add Your First Bed
-            </a>
-        </div>
+        <x-listing-empty
+            title="No beds found"
+            description="There are no beds configured for inpatient care yet."
+            :action-url="route('beds.create')"
+            action-label="Add first bed"
+        />
     @else
         <!-- Beds Table -->
         <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
@@ -49,9 +46,6 @@
                     </thead>
                     <tbody class="divide-y divide-slate-200">
                         @foreach ($beds as $bed)
-                            @php
-                                $activeAllocation = $bed->allocations->where('allocation_status', 'Active')->first();
-                            @endphp
                             <tr class="hover:bg-slate-50 transition">
                                 <td class="px-6 py-4 font-semibold text-slate-800">{{ $bed->bed_no }}</td>
                                 <td class="px-6 py-4">
@@ -62,13 +56,13 @@
                                 <td class="px-6 py-4 text-slate-700">{{ $bed->room->ward->name }}</td>
                                 <td class="px-6 py-4 text-center">
                                     <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold 
-                                        {{ $bed->status === 'Available' ? 'bg-green-100 text-green-800' : ($bed->status === 'Occupied' ? 'bg-orange-100 text-orange-800' : 'bg-red-100 text-red-800') }}">
-                                        {{ $bed->status }}
+                                        {{ $bed->allocations &&$bed->allocations->allocation_status === 'Active' ? 'bg-orange-100 text-red-800' : 'bg-green-100 text-green-800' }}">
+                                        {{ $bed->allocations && $bed->allocations->allocation_status === 'Active' ? 'Not Available' : 'Available' }}
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 text-slate-700">
-                                    @if ($activeAllocation && $activeAllocation->admission)
-                                        {{ $activeAllocation->admission->patient->first_name ?? 'N/A' }} {{ $activeAllocation->admission->patient->last_name ?? '' }}
+                                    @if ($bed->allocations && $bed->allocations->allocation_status === 'Active')
+                                        {{ $bed->allocations->admission->patient->first_name ?? 'N/A' }} {{ $bed->allocations->admission->patient->last_name ?? '' }}
                                     @else
                                         <span class="text-slate-400">—</span>
                                     @endif
@@ -93,4 +87,5 @@
     @endif
 </div>
 
+<x-pagination :paginator="$beds" label="beds" />
 @endsection

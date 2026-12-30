@@ -8,10 +8,22 @@ use Illuminate\Http\Request;
 
 class ServiceController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $services = Service::with('department')->paginate(10);
-        return view('services.list', compact('services'));
+        $search = trim((string) $request->query('search', ''));
+        $query = Service::with('department');
+
+        if ($search !== '') {
+            $query->where(function ($services) use ($search): void {
+                $services->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('code', 'like', '%'.$search.'%')
+                    ->orWhereHas('department', fn ($departments) => $departments->where('name', 'like', '%'.$search.'%'));
+            });
+        }
+
+        $services = $query->paginate($this->perPage($request))->withQueryString();
+
+        return view('services.list', compact('services', 'search'));
     }
 
     public function create()

@@ -36,10 +36,7 @@
 
     <!-- Print -->
     @if($showPrint ?? true)
-        <button onclick="window.print()"
-                class="inline-block bg-green-50 hover:bg-green-100 text-green-700 font-semibold py-1.5 px-3 rounded-md transition text-xs whitespace-nowrap">
-            🖨️ Print
-        </button>
+        <x-print-button class="inline-block bg-green-50 hover:bg-green-100 text-green-700 font-semibold py-1.5 px-3 rounded-md transition text-xs whitespace-nowrap" />
     @endif
 
     <!-- Delete -->

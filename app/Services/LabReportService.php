@@ -2,119 +2,104 @@
 
 namespace App\Services;
 
-use Carbon\Carbon;
+use App\Models\LabOrder;
+use App\Models\LabOrderItem;
+use Illuminate\Database\Eloquent\Builder;
 
 class LabReportService extends BaseReportService
 {
-    protected $testTypes = [];
-    protected $doctors = [];
-    protected $departments = [];
+    protected array $testTypes = [];
 
-    /**
-     * Filter by test type
-     */
-    public function filterByTestType($testType)
+    protected array $doctors = [];
+
+    protected array $departments = [];
+
+    public function filterByTestType(?string $testType): self
     {
         if ($testType) {
             $this->testTypes = [$testType];
         }
+
         return $this;
     }
 
-    /**
-     * Filter by doctor
-     */
-    public function filterByDoctor($doctorId)
+    public function filterByDoctor(?int $doctorId): self
     {
         if ($doctorId) {
             $this->doctors = [$doctorId];
         }
+
         return $this;
     }
 
-    /**
-     * Filter by department
-     */
-    public function filterByDepartment($departmentId)
+    public function filterByDepartment(?int $departmentId): self
     {
         if ($departmentId) {
             $this->departments = [$departmentId];
         }
+
         return $this;
     }
 
-    /**
-     * Generate summary statistics
-     */
     public function generateSummary(): array
     {
-        // Placeholder data - lab module not fully implemented
+        $orders = $this->ordersQuery();
+        $activeOrderIds = (clone $orders)
+            ->where('status', '!=', 'cancelled')
+            ->select('lab_orders.id');
+
         return [
-            'total_tests' => 0,
-            'pending_tests' => 0,
-            'completed_tests' => 0,
-            'critical_results' => 0,
-            'revenue_from_lab' => 0,
-            'average_processing_time' => '0 hours',
-            'test_types_count' => 0,
-            'today_tests' => 0,
+            'total_orders' => (clone $orders)->count(),
+            'pending_orders' => (clone $orders)->where('status', 'pending')->count(),
+            'in_progress_orders' => (clone $orders)->where('status', 'in_progress')->count(),
+            'completed_orders' => (clone $orders)->where('status', 'completed')->count(),
+            'verified_orders' => (clone $orders)->where('status', 'verified')->count(),
+            'pending_results' => LabOrderItem::whereIn('lab_order_id', $activeOrderIds)->where('status', 'pending')->count(),
+            'unverified_results' => LabOrderItem::whereIn('lab_order_id', $activeOrderIds)->where('status', 'entered')->count(),
+            'verified_results' => LabOrderItem::whereIn('lab_order_id', $activeOrderIds)->where('status', 'verified')->count(),
         ];
     }
 
-    /**
-     * Generate detailed report data
-     */
     public function generateData(): array
     {
         return [
-            'tests' => [],
-            'total' => 0,
-            'per_page' => 20,
+            'orders' => $this->ordersQuery()
+                ->with(['patient', 'doctor', 'items.test'])
+                ->latest('ordered_at')
+                ->orderByDesc('id')
+                ->paginate($this->perPage)
+                ->withQueryString(),
         ];
     }
 
-    /**
-     * Generate chart data
-     */
     public function generateCharts(): array
     {
+        return [];
+    }
+
+    public function generate(): array
+    {
         return [
-            'test_volume_trend' => [
-                'labels' => [],
-                'datasets' => [
-                    [
-                        'label' => 'Test Volume',
-                        'data' => [],
-                        'backgroundColor' => 'rgba(59, 130, 246, 0.5)',
-                        'borderColor' => 'rgba(59, 130, 246, 1)',
-                    ],
-                ],
-            ],
-            'revenue_trend' => [
-                'labels' => [],
-                'datasets' => [
-                    [
-                        'label' => 'Revenue',
-                        'data' => [],
-                        'backgroundColor' => 'rgba(34, 197, 94, 0.5)',
-                        'borderColor' => 'rgba(34, 197, 94, 1)',
-                    ],
-                ],
-            ],
-            'test_status' => [
-                'labels' => ['Pending', 'Completed', 'Critical'],
-                'datasets' => [
-                    [
-                        'label' => 'Status',
-                        'data' => [0, 0, 0],
-                        'backgroundColor' => [
-                            'rgba(245, 158, 11, 0.8)',
-                            'rgba(34, 197, 94, 0.8)',
-                            'rgba(239, 68, 68, 0.8)',
-                        ],
-                    ],
-                ],
-            ],
+            'date_range' => $this->getDateRange(),
+            'summary' => $this->generateSummary(),
+            'data' => $this->generateData(),
+            'generated_at' => now(),
         ];
+    }
+
+    private function ordersQuery(): Builder
+    {
+        return LabOrder::query()
+            ->when($this->startDate, fn (Builder $query) => $query->where('ordered_at', '>=', $this->startDate))
+            ->when($this->endDate, fn (Builder $query) => $query->where('ordered_at', '<=', $this->endDate))
+            ->when($this->doctors, fn (Builder $query) => $query->whereIn('doctor_id', $this->doctors))
+            ->when($this->departments, fn (Builder $query) => $query->whereHas(
+                'doctor',
+                fn (Builder $doctorQuery) => $doctorQuery->whereIn('department_id', $this->departments)
+            ))
+            ->when($this->testTypes, fn (Builder $query) => $query->whereHas(
+                'items',
+                fn (Builder $itemQuery) => $itemQuery->whereIn('test_code_snapshot', $this->testTypes)
+            ));
     }
 }

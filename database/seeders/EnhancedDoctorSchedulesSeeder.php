@@ -6,7 +6,7 @@ use Illuminate\Database\Seeder;
 use App\Models\DoctorSchedule;
 use App\Models\Doctor;
 
-class DoctorSchedulesSeeder extends Seeder
+class EnhancedDoctorSchedulesSeeder extends Seeder
 {
     public function run(): void
     {

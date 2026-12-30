@@ -2,16 +2,15 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto py-8">
-    <!-- Header -->
-    <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-            <h1 class="text-4xl font-bold text-slate-900">Login History</h1>
-            <p class="text-slate-600 mt-2">Review authentication events and session activity for all users.</p>
-        </div>
-        <a href="{{ route('activity-logs.index') }}" class="inline-flex items-center justify-center rounded-2xl border border-slate-300 bg-white px-6 py-3 text-slate-700 font-semibold hover:bg-slate-50 transition">
-            ← Back to Logs
-        </a>
-    </div>
+    <x-listing-header
+        title="Login History"
+        description="Review authentication events and session activity for all users."
+        section="Activity Logs"
+        :total="$logs->total()"
+        record-label="login event"
+        :secondary-url="route('activity-logs.index')"
+        secondary-label="Back to Logs"
+    />
 
     <!-- Statistics Cards -->
     <div class="mb-8 grid gap-4 md:grid-cols-3">
@@ -40,7 +39,7 @@
                     @foreach($users as $user)
                         <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>{{ $user->name }}</option>
                     @endforeach
-                </select>
+              </select>
             </div>
 
             <div>
@@ -67,8 +66,22 @@
                 <a href="{{ route('activity-logs.login-history') }}" class="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-700 font-semibold hover:bg-slate-50 transition">↻</a>
             </div>
         </form>
-    </div>
 
+        
+
+
+ 
+
+
+
+
+
+
+
+
+                n k
+
+                
     <!-- Results -->
     @if ($logs->isEmpty())
         <div class="rounded-3xl border border-slate-200 bg-white shadow-sm p-12 text-center">
@@ -165,10 +178,7 @@
             </div>
         </div>
 
-        <!-- Pagination -->
-        <div class="mt-6">
-            {{ $logs->links() }}
-        </div>
+        <x-pagination :paginator="$logs" label="login events" />
     @endif
 </div>
 @endsection

@@ -51,6 +51,21 @@
                 </div>
             </div>
 
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-50 to-blue-100 border-b border-slate-200 p-6">
+                    <h3 class="text-lg font-bold text-slate-800">Assigned Permissions</h3>
+                </div>
+                <div class="p-6">
+                    @forelse ($role->permissions as $permission)
+                        <span class="inline-flex m-1 rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800">
+                            {{ $permission->name }}
+                        </span>
+                    @empty
+                        <p class="text-sm text-slate-600">No permissions assigned.</p>
+                    @endforelse
+                </div>
+            </div>
+
         </div>
 
         <!-- Right Column - Actions & Stats -->

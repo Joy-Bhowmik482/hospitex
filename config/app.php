@@ -14,6 +14,7 @@ return [
     */
 
     'name' => env('APP_NAME', 'Laravel'),
+    'admin_email' => env('HOSPITEX_ADMIN_EMAIL'),
 
     /*
     |--------------------------------------------------------------------------

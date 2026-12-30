@@ -3,35 +3,20 @@
 @section('content')
 
 <div class="max-w-7xl mx-auto">
-    <!-- Page Header -->
-    <div class="mb-8">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="text-3xl font-bold text-slate-800 mb-2">Asset Tracking</h2>
-                <p class="text-slate-600">Comprehensive hospital equipment and asset management system</p>
-            </div>
-            <div class="flex gap-3">
-                <button class="bg-slate-100 text-slate-700 font-semibold py-3 px-4 rounded-lg hover:bg-slate-200 transition flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                    </svg>
-                    Export
-                </button>
-                <button class="bg-slate-100 text-slate-700 font-semibold py-3 px-4 rounded-lg hover:bg-slate-200 transition flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
-                    </svg>
-                    Print
-                </button>
-                <a href="{{ route('assets.create') }}" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:shadow-lg transform hover:-translate-y-0.5 transition duration-200 flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                    </svg>
-                    Add Asset
-                </a>
-            </div>
-        </div>
-    </div>
+    <x-listing-header
+        title="Asset Tracking"
+        description="Comprehensive hospital equipment and asset management."
+        section="Operations"
+        :total="$assets->total()"
+        record-label="asset"
+        :create-url="route('assets.create')"
+        create-label="Add Asset"
+    >
+        <x-slot:actions>
+            <button type="button" class="listing-secondary-action">Export</button>
+            <x-print-button class="listing-secondary-action" />
+        </x-slot:actions>
+    </x-listing-header>
 
     <!-- Summary Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -39,7 +24,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-slate-600">Total Assets</p>
-                    <p class="text-2xl font-bold text-slate-800">{{ $assets->count() }}</p>
+                    <p class="text-2xl font-bold text-slate-800">{{ $totalAssets }}</p>
                 </div>
                 <div class="bg-blue-100 p-3 rounded-lg">
                     <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -53,7 +38,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-slate-600">Active Assets</p>
-                    <p class="text-2xl font-bold text-green-600">{{ $assets->where('status', 'Active')->count() }}</p>
+                    <p class="text-2xl font-bold text-green-600">{{ $activeAssets }}</p>
                 </div>
                 <div class="bg-green-100 p-3 rounded-lg">
                     <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -67,7 +52,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-slate-600">In Maintenance</p>
-                    <p class="text-2xl font-bold text-yellow-600">{{ $assets->where('status', 'Maintenance')->count() }}</p>
+                    <p class="text-2xl font-bold text-yellow-600">{{ $maintenanceAssets }}</p>
                 </div>
                 <div class="bg-yellow-100 p-3 rounded-lg">
                     <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -253,4 +238,5 @@
     @endif
 </div>
 
+<x-pagination :paginator="$assets" label="assets" />
 @endsection

@@ -3,13 +3,13 @@
 @section('content')
 
 <div class="max-w-7xl mx-auto">
-    <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-            <h2 class="text-3xl font-bold text-slate-800 mb-2">Duty Roster</h2>
-            <p class="text-slate-600">Review the weekly duty roster for active doctor schedules.</p>
-        </div>
-        <a href="{{ route('doctor-schedules.index') }}" class="bg-blue-500 text-white px-5 py-3 rounded-xl hover:bg-blue-600 transition">Manage Doctor Schedules</a>
-    </div>
+    <x-listing-header
+        title="Duty Roster"
+        description="Review the weekly duty roster for active doctor schedules."
+        section="Scheduling"
+        :secondary-url="route('doctor-schedules.index')"
+        secondary-label="Manage Doctor Schedules"
+    />
 
     <div class="grid gap-6 md:grid-cols-3 mb-8">
         <div class="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">

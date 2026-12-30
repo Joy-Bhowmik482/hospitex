@@ -3,16 +3,15 @@
 @section('content')
 
 <div class="max-w-7xl mx-auto">
-    <!-- Page Header -->
-    <div class="mb-8 flex items-center justify-between">
-        <div>
-            <h2 class="text-3xl font-bold text-slate-800 mb-2">Admission Management</h2>
-            <p class="text-slate-600">Manage patient admissions and discharges.</p>
-        </div>
-        <a href="{{ route('admissions.create') }}" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:shadow-lg transform hover:-translate-y-0.5 transition duration-200">
-            + New Admission
-        </a>
-    </div>
+    <x-listing-header
+        title="Admission Management"
+        section="Inpatient care"
+        description="Track current admissions, responsible clinicians, and discharge status."
+        :total="$admissions->total()"
+        record-label="admission"
+        :create-url="route('admissions.create')"
+        create-label="New admission"
+    />
 
     <!-- Success Message -->
     @if (session('success'))
@@ -24,14 +23,12 @@
 
     <!-- No Admissions Message -->
     @if ($admissions->isEmpty())
-        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-12 text-center">
-            <div class="text-6xl mb-4">📋</div>
-            <h3 class="text-xl font-semibold text-slate-800 mb-2">No Admissions Found</h3>
-            <p class="text-slate-600 mb-6">There are no admissions in the system yet.</p>
-            <a href="{{ route('admissions.create') }}" class="inline-block bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-2 px-6 rounded-lg hover:shadow-lg transition">
-                Create First Admission
-            </a>
-        </div>
+        <x-listing-empty
+            title="No admissions found"
+            description="There are no inpatient admissions to display."
+            :action-url="route('admissions.create')"
+            action-label="Create first admission"
+        />
     @else
         <!-- Admissions Table -->
         <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
@@ -74,12 +71,12 @@
                                 </td>
                                 <td class="px-6 py-4 text-center">
                                     <div class="flex gap-2 justify-center">
-                                        <a href="{{ route('admissions.show', $admission) }}" class="text-blue-600 hover:text-blue-800 font-semibold text-sm">View</a>
-                                        <a href="{{ route('admissions.edit', $admission) }}" class="text-amber-600 hover:text-amber-800 font-semibold text-sm">Edit</a>
-                                        <form action="{{ route('admissions.destroy', $admission) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure?')">
+                                        <x-action-button action="view" :href="route('admissions.show', $admission)" :label="'View admission '.$admission->admission_no" />
+                                        <x-action-button action="edit" :href="route('admissions.edit', $admission)" :label="'Edit admission '.$admission->admission_no" />
+                                        <form action="{{ route('admissions.destroy', $admission) }}" method="POST" class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="text-red-600 hover:text-red-800 font-semibold text-sm">Delete</button>
+                                            <x-action-button action="delete" type="submit" :label="'Delete admission '.$admission->admission_no" />
                                         </form>
                                     </div>
                                 </td>
@@ -92,4 +89,5 @@
     @endif
 </div>
 
+<x-pagination :paginator="$admissions" label="admissions" />
 @endsection

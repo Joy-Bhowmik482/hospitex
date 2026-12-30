@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Duty Roster Print</title>
     <style>
-        body { font-family: Arial, sans-serif; color: #111827; margin: 0; padding: 24px; }
+        body { font-family: Inter, Arial, sans-serif; color: #111827; margin: 0; padding: 24px; }
         .header { margin-bottom: 24px; }
         .header h1 { font-size: 28px; margin: 0 0 8px 0; }
         .header p { margin: 0; color: #4b5563; }
@@ -20,6 +20,8 @@
     </style>
 </head>
 <body>
+    @include('components.print.branding')
+    <x-print-button class="no-print" />
     <div class="header">
         <h1>Duty Roster</h1>
         <p>Generated roster for active assignments. Use this print view to create a PDF or hardcopy report.</p>
@@ -53,5 +55,6 @@
             @endforeach
         </tbody>
     </table>
+    @vite('resources/js/print.js')
 </body>
 </html>

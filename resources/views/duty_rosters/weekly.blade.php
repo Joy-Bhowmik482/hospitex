@@ -2,16 +2,19 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto py-8">
-    <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-            <h1 class="text-3xl font-bold text-slate-900">Weekly Duty Roster</h1>
-            <p class="text-slate-600 mt-2">View active medical team assignments by weekday and schedule.</p>
-        </div>
-        <div class="flex flex-wrap gap-3">
-            <a href="{{ route('duty-rosters.print') }}" class="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-6 py-3 text-slate-700 font-semibold hover:bg-slate-50 transition">Print roster</a>
-            <a href="{{ route('duty-rosters.index') }}" class="inline-flex items-center justify-center rounded-2xl bg-blue-600 px-6 py-3 text-white font-semibold hover:bg-blue-700 transition">Manage roster</a>
-        </div>
-    </div>
+    <x-listing-header
+        title="Weekly Duty Roster"
+        description="View active medical team assignments by weekday and schedule."
+        section="Scheduling"
+        :total="$rosterPaginator->total()"
+        record-label="duty roster entry"
+        :secondary-url="route('duty-rosters.index')"
+        secondary-label="Manage Roster"
+    >
+        <x-slot:actions>
+            <x-print-button :href="route('duty-rosters.print')" label="Print roster" class="listing-secondary-action" />
+        </x-slot:actions>
+    </x-listing-header>
 
     <div class="grid gap-6 lg:grid-cols-2">
         @foreach($daysOfWeek as $dayKey => $dayLabel)
@@ -62,4 +65,7 @@
         @endforeach
     </div>
 </div>
+
+<x-pagination :paginator="$rosterPaginator" label="duty roster entries" />
+
 @endsection

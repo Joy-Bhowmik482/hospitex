@@ -64,7 +64,7 @@
         }
 
         function updateContainerTop() {
-            const navbar = document.querySelector('nav.fixed.top-0, header.sticky.top-0');
+            const navbar = document.querySelector('header.app-header');
             const spacing = 16;
             if (navbar) {
                 const rect = navbar.getBoundingClientRect();
@@ -80,17 +80,23 @@
             toast.className = `toast-enter pointer-events-auto w-full max-w-[600px] rounded-2xl shadow-2xl ${config.bg} ${config.border} border ring-1 ring-black/10 overflow-hidden`;
             toast.innerHTML = `
                 <div class="flex items-start gap-3 p-4">
-                    <div class="text-xl leading-none">${config.icon}</div>
+                    <div class="toast-icon text-xl leading-none"></div>
                     <div class="min-w-0 flex-1">
                         <div class="flex items-start justify-between gap-3">
-                            <p class="text-sm font-semibold text-white">${config.title}</p>
+                            <p class="toast-title text-sm font-semibold text-white"></p>
                             <button type="button" class="toast-close text-white/90 hover:text-white transition text-base leading-none">×</button>
                         </div>
-                        <p class="mt-2 text-sm text-white/95 break-words">${message}</p>
-                        ${subtitle ? `<p class="mt-1 text-xs text-white/80">${subtitle}</p>` : ''}
+                        <p class="toast-message mt-2 text-sm text-white/95 break-words"></p>
+                        <p class="toast-subtitle mt-1 text-xs text-white/80"></p>
                     </div>
                 </div>
             `;
+            toast.querySelector('.toast-icon').textContent = config.icon;
+            toast.querySelector('.toast-title').textContent = config.title;
+            toast.querySelector('.toast-message').textContent = message;
+            const subtitleElement = toast.querySelector('.toast-subtitle');
+            subtitleElement.textContent = subtitle || '';
+            subtitleElement.hidden = !subtitle;
 
             let timeout = setTimeout(() => removeToast(toast), 4500);
 

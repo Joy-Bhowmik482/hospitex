@@ -46,19 +46,15 @@ body {
 }
 
 .brand-logo {
-    width:54px;
+    width:68px;
     height:54px;
-    border-radius:14px;
-    background: rgba(255,255,255,.15);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:24px;
-    font-weight:800;
+    flex:0 0 auto;
+    display:block;
 }
 
 .brand-title { font-size:22px; font-weight:800; }
 .brand-sub { font-size:12px; opacity:.85; }
+.invoice-brand-accent { color:#63e0c3; }
 
 .meta-grid {
     display:grid;
@@ -217,9 +213,9 @@ td {
 <div class="letterhead">
 
     <div class="brand">
-        <div class="brand-logo">+</div>
+        <x-hospitex-mark class="brand-logo" :inverse="true" :size="68" />
         <div>
-            <div class="brand-title">HOSPITEX</div>
+            <div class="brand-title">HOSPI<span class="invoice-brand-accent">TEX</span></div>
             <div class="brand-sub">Edit Invoice System</div>
         </div>
     </div>

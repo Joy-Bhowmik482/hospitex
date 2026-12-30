@@ -9,9 +9,6 @@ class ShiftsSeeder extends Seeder
 {
     public function run(): void
     {
-        // Clear existing shifts
-        Shift::truncate();
-
         $shifts = [
             [
                 'name' => 'Morning',
@@ -34,7 +31,7 @@ class ShiftsSeeder extends Seeder
         ];
 
         foreach ($shifts as $shift) {
-            Shift::create($shift);
+            Shift::updateOrCreate(['name' => $shift['name']], $shift);
         }
     }
 }

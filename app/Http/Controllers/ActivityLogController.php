@@ -32,7 +32,7 @@ class ActivityLogController extends Controller
             $query->where('route', 'like', '%' . $request->route . '%');
         }
 
-        $logs = $query->latest()->paginate(15)->withQueryString();
+        $logs = $query->latest()->paginate($this->perPage($request))->withQueryString();
 
         $users = \App\Models\User::whereHas('activityLogs')->select('id', 'name')->get();
         $actions = ActivityLog::distinct()->pluck('action');
@@ -67,7 +67,7 @@ class ActivityLogController extends Controller
             $query->where('status', $request->status);
         }
 
-        $logs = $query->latest()->paginate(15)->withQueryString();
+        $logs = $query->latest()->paginate($this->perPage($request))->withQueryString();
 
         $users = \App\Models\User::whereHas('activityLogs', function($q) {
             $q->whereIn('action', ['login', 'logout']);
@@ -102,7 +102,7 @@ class ActivityLogController extends Controller
             $query->where('route', 'like', '%' . $request->route . '%');
         }
 
-        $logs = $query->latest()->paginate(15)->withQueryString();
+        $logs = $query->latest()->paginate($this->perPage($request))->withQueryString();
 
         $users = \App\Models\User::whereHas('activityLogs', function($q) {
             $q->whereNotIn('action', ['login', 'logout']);

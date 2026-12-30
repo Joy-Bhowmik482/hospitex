@@ -9,6 +9,14 @@ abstract class BaseReportService
 {
     protected $startDate;
     protected $endDate;
+    protected int $perPage = 20;
+
+    public function setPerPage(int $perPage): self
+    {
+        $this->perPage = $perPage;
+
+        return $this;
+    }
 
     /**
      * Set the date range for the report

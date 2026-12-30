@@ -56,7 +56,7 @@
             <div class="flex flex-wrap gap-3">
                 <a href="{{ route('reports.index') }}" class="inline-flex items-center justify-center rounded-2xl bg-slate-700 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800">Back</a>
                 <a href="{{ route('reports.export', $report) }}" class="inline-flex items-center justify-center rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-700">Export PDF</a>
-                <button onclick="window.print()" class="inline-flex items-center justify-center rounded-2xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700">Print</button>
+                <x-print-button class="rounded-2xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700" />
             </div>
         </div>
 

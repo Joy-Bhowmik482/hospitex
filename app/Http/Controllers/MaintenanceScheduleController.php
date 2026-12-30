@@ -12,11 +12,12 @@ class MaintenanceScheduleController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         $maintenanceSchedules = MaintenanceSchedule::with(['asset', 'creator'])
             ->orderBy('scheduled_date', 'asc')
-            ->paginate(15);
+            ->paginate($this->perPage($request))
+            ->withQueryString();
 
         // Summary statistics
         $upcomingThisWeek = MaintenanceSchedule::upcoming()->thisWeek()->count();

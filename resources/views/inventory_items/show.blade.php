@@ -62,7 +62,7 @@
 
         <!-- Add Movement Form -->
         <div class="lg:col-span-2">
-            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 mb-6">
+            <div id="add-movement" class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 mb-6">
                 <h3 class="text-lg font-semibold text-slate-800 mb-4">Add Stock Movement</h3>
 
                 @if ($errors->any())
@@ -151,7 +151,7 @@
             <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
                 <h3 class="text-lg font-semibold text-slate-800 mb-4">Movement History</h3>
 
-                @if ($inventoryItem->movements->isEmpty())
+                @if ($movements->isEmpty())
                     <p class="text-slate-600">No movements recorded yet.</p>
                 @else
                     <div class="overflow-x-auto">
@@ -166,7 +166,7 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-200">
-                                @foreach ($inventoryItem->movements->sortByDesc('created_at') as $movement)
+                                @foreach ($movements as $movement)
                                     <tr class="hover:bg-slate-50">
                                         <td class="px-4 py-2 text-sm text-slate-700">{{ $movement->created_at->format('M d, Y H:i') }}</td>
                                         <td class="px-4 py-2 text-sm">
@@ -185,6 +185,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <x-pagination :paginator="$movements" label="stock movements" />
                 @endif
             </div>
         </div>

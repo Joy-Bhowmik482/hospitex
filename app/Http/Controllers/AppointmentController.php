@@ -14,14 +14,24 @@ class AppointmentController extends Controller
     /**
      * Display a listing of all appointments.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $appointments = Appointment::with(['patient', 'doctor', 'department'])
+        $query = Appointment::with(['patient', 'doctor', 'department']);
+
+        if ($request->query('date') === 'today') {
+            $query->whereDate('appointment_date', today());
+        }
+
+        $appointments = $query
             ->orderBy( 'appointment_time', 'desc')
             ->orderBy('appointment_date',  'desc')
-            ->paginate(15);
+            ->paginate($this->perPage($request))
+            ->withQueryString();
         
-        return view('appointments.list', compact('appointments'));
+        return view('appointments.list', [
+            'appointments' => $appointments,
+            'todayFilter' => $request->query('date') === 'today',
+        ]);
     }
 
     /**
@@ -135,9 +145,16 @@ class AppointmentController extends Controller
         $appointments = Appointment::with(['patient', 'doctor', 'department'])
             ->whereDate('appointment_date', $date)
             ->orderBy('appointment_time')
-            ->get();
+            ->paginate($this->perPage($request))
+            ->withQueryString();
 
-        return view('appointments.queue', compact('appointments', 'date'));
+        $totalAppointments = Appointment::whereDate('appointment_date', $date)->count();
+        $statusCounts = Appointment::whereDate('appointment_date', $date)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        return view('appointments.queue', compact('appointments', 'date', 'totalAppointments', 'statusCounts'));
     }
 
     /**
@@ -201,7 +218,8 @@ class AppointmentController extends Controller
 
         $appointments = $query->orderBy('appointment_date', 'desc')
                                ->orderBy('appointment_time', 'desc')
-                               ->paginate(15);
+                               ->paginate($this->perPage($request))
+                               ->withQueryString();
 
         // Get statistics
         $todayCount = Appointment::whereDate('appointment_date', now())->count();
@@ -261,7 +279,8 @@ class AppointmentController extends Controller
 
         $appointments = $query->orderBy('appointment_date', 'desc')
                                ->orderBy('appointment_time', 'desc')
-                               ->paginate(15);
+                               ->paginate($this->perPage($request))
+                               ->withQueryString();
 
         // Get statistics
         $pendingFollowups = Appointment::where('status', 'Pending')->count();
@@ -301,7 +320,8 @@ class AppointmentController extends Controller
 
         $appointments = $query->orderBy('appointment_date', 'desc')
                                ->orderBy('appointment_time', 'desc')
-                               ->paginate(15);
+                               ->paginate($this->perPage($request))
+                               ->withQueryString();
 
         // Get status counts for all statuses
         $allStatuses = ['Pending', 'Confirmed', 'Checked In', 'Waiting', 'In Consultation', 'Completed', 'Cancelled', 'No Show', 'Rescheduled'];

@@ -7,9 +7,9 @@ use Illuminate\Http\Request;
 
 class DepartmentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $departments = Department::all();
+        $departments = Department::orderBy('id')->paginate($this->perPage($request))->withQueryString();
         return view('departments.index', compact('departments'));
     }
 

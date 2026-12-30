@@ -12,9 +12,12 @@ class BedAllocationController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $allocations = BedAllocation::with('admission.patient', 'bed.room.ward')->get();
+        $allocations = BedAllocation::with('admission.patient', 'bed.room.ward')
+            ->orderBy('id')
+            ->paginate($this->perPage($request))
+            ->withQueryString();
         return view('bed_allocations.list', compact('allocations'));
     }
 

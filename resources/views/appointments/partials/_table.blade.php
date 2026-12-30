@@ -76,17 +76,8 @@
         </table>
     </div>
 
-    <!-- Footer with Pagination -->
     @if($items && method_exists($items, 'links'))
-        <div class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex items-center justify-between">
-            <p class="text-sm text-slate-600">
-                Showing 
-                <span class="font-semibold text-slate-800">{{ $items->count() }}</span> 
-                of 
-                <span class="font-semibold text-slate-800">{{ $items->total() }}</span> results
-            </p>
-            {{ $items->links() }}
-        </div>
+        <x-pagination :paginator="$items" label="appointments" />
     @endif
 
 </div>

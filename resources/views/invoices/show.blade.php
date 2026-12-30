@@ -49,15 +49,14 @@ body{
 }
 
 .brand-logo{
-    width:58px;
-    height:58px;
-    border-radius:14px;
-    background:rgba(255,255,255,.15);
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    font-size:28px;
-    font-weight:800;
+    width:68px;
+    height:54px;
+    flex:0 0 auto;
+    display:block;
+}
+
+.invoice-brand-accent{
+    color:#63e0c3;
 }
 
 .brand-title{
@@ -394,6 +393,9 @@ body *{
 }
 
 .print-name{
+    display:flex;
+    align-items:center;
+    gap:8px;
     font-size:24px;
     font-weight:800;
 }
@@ -458,19 +460,28 @@ thead{
 <div id="printArea">
     <div id="invoiceArea">
 
-        <div class="print-only">
+        <div class="print-only" data-print-exclude>
             <div class="print-top">
                 <div>
-                    <div class="print-name">HOSPITEX</div>
+                    <div class="print-name">
+                        <x-hospitex-mark class="print-brand-mark" :size="46" />
+                        <span>{{ $printProfile['site.name'] ?? 'Hospitex' }}</span>
+                    </div>
                     <div class="print-address">
-                        123 Wellness Avenue<br>
-                        Phone : +000 000000000<br>
-                        Email : info@hospital.com
+                        @if (!empty($printProfile['site.address']))
+                            {{ $printProfile['site.address'] }}<br>
+                        @endif
+                        @if (!empty($printProfile['site.phone']))
+                            Phone: {{ $printProfile['site.phone'] }}<br>
+                        @endif
+                        @if (!empty($printProfile['site.email']))
+                            Email: {{ $printProfile['site.email'] }}
+                        @endif
                     </div>
                 </div>
 
                 <div class="print-meta">
-                    <div><strong>Invoice :</strong> {{ $invoice->invoice_no }}</div>
+                    <div data-print-reference-source><strong>Invoice:</strong> {{ $invoice->invoice_no }}</div>
                     <div><strong>Date :</strong> {{ $invoiceDate }}</div>
                     <div><strong>Issued By :</strong> {{ $invoice->createdBy?->name ?? 'Unknown' }}</div>
                 </div>
@@ -481,9 +492,9 @@ thead{
 
         <div class="letterhead">
             <div class="brand">
-                <div class="brand-logo">+</div>
+                <x-hospitex-mark class="brand-logo" :inverse="true" :size="68" />
                 <div>
-                    <div class="brand-title">HOSPITEX</div>
+                    <div class="brand-title">HOSPI<span class="invoice-brand-accent">TEX</span></div>
                     <div class="brand-sub">Patient Billing & Invoicing System</div>
                 </div>
             </div>
@@ -630,9 +641,10 @@ thead{
         <div class="actions no-print">
             <a href="{{ url()->previous() }}" class="btn btn-back">Back</a>
             <a href="{{ route('invoices.edit', $invoice->id) }}" class="btn btn-edit">Edit</a>
-            <button type="button" class="btn btn-print" onclick="window.print()">Print</button>
+            <x-print-button class="btn btn-print" />
         </div>
     </div>
 </div>
 
 @endsection
+ 

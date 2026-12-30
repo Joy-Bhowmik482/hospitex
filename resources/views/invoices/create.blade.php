@@ -44,12 +44,9 @@
         display:flex; align-items:center; gap:14px;
     }
     .brand-logo {
-        width:54px; height:54px; border-radius:14px;
-        background: rgba(255,255,255,.15);
-        display:flex; align-items:center; justify-content:center;
-        font-size:26px; font-weight:800; letter-spacing:.5px;
-        border:1px solid rgba(255,255,255,.3);
+        width:68px; height:54px; flex:0 0 auto; display:block;
     }
+    .invoice-brand-accent { color:#63e0c3; }
     .brand-title { font-size: 22px; font-weight: 800; letter-spacing:.3px; }
     .brand-sub   { font-size: 12px; opacity:.85; margin-top:2px; }
 
@@ -213,7 +210,7 @@
         .print-only .ph-top {
             display:flex; justify-content:space-between; align-items:flex-start; gap:24px;
         }
-        .print-only .ph-name { font-size: 22px; font-weight: 800; letter-spacing:.3px; }
+        .print-only .ph-name { display:flex; align-items:center; gap:8px; font-size:22px; font-weight:800; letter-spacing:.3px; }
         .print-only .ph-sub  { font-size: 11px; color:#555; margin-top: 2px; }
         .print-only .ph-meta { font-size: 12px; text-align: right; line-height: 1.6; }
         .print-only .ph-meta b { display:inline-block; min-width: 88px; color:#000; }
@@ -263,29 +260,41 @@
     <div id="invoiceArea">
 
         {{-- ===== PRINT-ONLY LETTERHEAD ===== --}}
-        <div class="print-only">
+        <div class="print-only" data-print-document-header>
             <div class="ph-top">
                 <div>
-                    <div class="ph-name">HOSPITEX</div>
-                    <div class="ph-sub">123 Wellness Avenue, City · Tel: +000 000 0000 · info@hospital.com</div>
-                    <div class="ph-sub">License No: HC-998877 · Tax ID: 12-3456789</div>
+                    <div class="ph-name">
+                        <span data-print-logo><x-hospitex-mark class="print-brand-mark" :size="44" /></span>
+                        <span>{{ $printProfile['site.name'] ?? 'Hospitex' }}</span>
+                    </div>
+                    @if (!empty($printProfile['site.address']))
+                        <div class="ph-sub">{{ $printProfile['site.address'] }}</div>
+                    @endif
+                    @if (!empty($printProfile['site.phone']) || !empty($printProfile['site.email']))
+                        <div class="ph-sub">
+                            {{ $printProfile['site.phone'] ?? '' }}
+                            @if (!empty($printProfile['site.phone']) && !empty($printProfile['site.email'])) · @endif
+                            {{ $printProfile['site.email'] ?? '' }}
+                        </div>
+                    @endif
                 </div>
                 <div class="ph-meta">
-                    <div><b>Invoice No:</b> <span id="print_invoice_no"></span></div>
+                    <div><b>Invoice No:</b> <span id="print_invoice_no" data-print-reference-source></span></div>
                     <div><b>Date:</b> <span id="print_invoice_date"></span></div>
                     <div><b>Issued By:</b> {{ auth()->user()->name ?? 'Unknown' }}</div>
+                    <div data-print-generated-row><b>Generated:</b> <span data-print-generated-at></span></div>
                 </div>
             </div>
-            <div class="ph-title">Patient Invoice</div>
+            <div class="ph-title" data-print-document-title>Patient Invoice</div>
         </div>
  <form id="invoiceForm" method="POST" action="{{ route('invoices.store') }}">
     @csrf
         {{-- ===== SCREEN LETTERHEAD ===== --}}
         <div class="letterhead no-print">
             <div class="brand">
-                <div class="brand-logo">+</div>
+                <x-hospitex-mark class="brand-logo" :inverse="true" :size="68" />
                 <div>
-                    <div class="brand-title">HOSPITEX</div>
+                    <div class="brand-title">HOSPI<span class="invoice-brand-accent">TEX</span></div>
                     <div class="brand-sub">Patient Billing &amp; Invoicing System</div>
                 </div>
             </div>
@@ -406,14 +415,14 @@
                 </div>
 
                 <div class="footer-print">
-                    Thank you for choosing Premium Healthcare Hospital · This is a computer-generated invoice and does not require a signature.
+                    Thank you for choosing {{ $printProfile['site.name'] ?? 'Hospitex' }}. This is a computer-generated invoice and does not require a signature.
                 </div>
             </div>
 
             {{-- ===== ACTIONS ===== --}}
             <div class="actions no-print">
                 <button type="button" class="btn btn-ghost" onclick="history.back()">Cancel</button>
-                <button type="button" class="btn btn-blue" onclick="printInvoice()">🖨 Print Invoice</button>
+                <x-print-button label="Print Invoice" class="btn btn-blue" onclick="printInvoice()" />
                 <button type="submit" class="btn btn-primary">Save Invoice</button>
             </div>
         </form>

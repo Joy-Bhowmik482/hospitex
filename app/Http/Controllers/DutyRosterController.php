@@ -26,14 +26,16 @@ class DutyRosterController extends Controller
             0 => 'Sunday',
         ];
 
-        $rosters = DutyRoster::with(['doctor.department', 'staff', 'shift', 'ward', 'room', 'department'])
+        $rosterPaginator = DutyRoster::with(['doctor.department', 'staff', 'shift', 'ward', 'room', 'department'])
             ->where('is_active', true)
             ->orderBy('day_of_week')
             ->orderBy('start_time')
-            ->get()
+            ->paginate($this->perPage($request))
+            ->withQueryString();
+        $rosters = $rosterPaginator->getCollection()
             ->groupBy('day_of_week');
 
-        return view('duty_rosters.weekly', compact('rosters', 'daysOfWeek'));
+        return view('duty_rosters.weekly', compact('rosters', 'rosterPaginator', 'daysOfWeek'));
     }
 
     public function index(Request $request)
@@ -79,9 +81,22 @@ class DutyRosterController extends Controller
             $query->where('is_active', $request->is_active === '1');
         }
 
-        $rosters = $query->orderBy('day_of_week')->orderBy('start_time')->paginate(15)->withQueryString();
+        $rosterStats = (clone $query)
+            ->selectRaw('SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) as active')
+            ->selectRaw('SUM(CASE WHEN is_active = 0 THEN 1 ELSE 0 END) as inactive')
+            ->first();
+        $rosters = $query->orderBy('day_of_week')->orderBy('start_time')->paginate($this->perPage($request))->withQueryString();
 
-        return view('duty_rosters.index', compact('rosters', 'daysOfWeek', 'doctors', 'staff', 'departments', 'shifts'));
+        return view('duty_rosters.index', [
+            'rosters' => $rosters,
+            'daysOfWeek' => $daysOfWeek,
+            'doctors' => $doctors,
+            'staff' => $staff,
+            'departments' => $departments,
+            'shifts' => $shifts,
+            'activeRosterCount' => (int) $rosterStats->active,
+            'inactiveRosterCount' => (int) $rosterStats->inactive,
+        ]);
     }
 
     public function create()

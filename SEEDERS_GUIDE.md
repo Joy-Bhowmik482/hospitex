@@ -18,10 +18,32 @@ php artisan db:seed
 php artisan db:seed --class=PatientsSeeder
 ```
 
+### Bootstrap the administrator safely:
+
+- The sample `test@example.com` account is created only in `local` and `testing` environments.
+- Demo hospital records are also limited to `local` and `testing`; `DatabaseSeeder` only installs RBAC permissions in other environments.
+- In production, set `HOSPITEX_ADMIN_EMAIL` to an existing trusted account in `.env`, then run:
+  ```bash
+  php artisan db:seed --force
+  ```
+- Public registrations receive a pending role and cannot access hospital modules until an administrator assigns an approved role.
+
 ### Reset and reseed database:
+
+The following command is destructive. Use it only with a disposable local/testing database. Never run it against production or any database containing user or patient data.
+
 ```bash
 php artisan migrate:fresh --seed
 ```
+
+## Production deployment and rollback
+
+1. Schedule a maintenance window and make a database backup using the database vendor's supported backup tool. Store the backup securely and verify that it can be restored to an isolated database before proceeding.
+2. Deploy the application code and dependencies, configure production environment values (including `HOSPITEX_ADMIN_EMAIL`), and review `php artisan migrate:status` before applying schema changes.
+3. Apply migrations with `php artisan migrate --force`. The migration that creates laboratory tables is additive; it creates no sample tests, patient orders, or results.
+4. Seed only after confirming `HOSPITEX_ADMIN_EMAIL` identifies the intended existing, active user. The production seeder fails explicitly if the address is absent or does not identify an active account. It assigns the admin role to that user and does not create demo users or records.
+5. Run smoke checks using a dedicated test account: sign in, verify the assigned role and visible modules, confirm pending users are redirected, check the reports page, create a catalog test and lab order, enter a result, verify it with a different user, and confirm the printable report is available only after verification. Do not enter fabricated or real patient results during smoke testing; use an approved non-production environment.
+6. For an application rollback, redeploy the previous application version while leaving additive laboratory tables and permission data in place. Do not roll back the laboratory-table migration after any clinical orders or results have been stored: its down migration drops those tables. Restore a database backup only under the organization's approved recovery procedure and after confirming the recovery point with the data owner.
 
 ## Core Seeders (Enhanced)
 

@@ -9,9 +9,9 @@ use Illuminate\Http\Request;
 
 class DoctorScheduleController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $schedules = DoctorSchedule::with('doctor')->get();
+        $schedules = DoctorSchedule::with('doctor')->orderBy('id')->paginate($this->perPage($request))->withQueryString();
         return view('doctor_schedules.index', compact('schedules'));
     }
 

@@ -11,9 +11,9 @@ class RoomController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $rooms = Room::with('ward', 'beds')->get();
+        $rooms = Room::with('ward', 'beds')->orderBy('id')->paginate($this->perPage($request))->withQueryString();
         return view('rooms.list', compact('rooms'));
     }
 

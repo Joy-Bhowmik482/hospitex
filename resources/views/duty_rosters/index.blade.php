@@ -2,17 +2,20 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto py-8">
-    <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between mb-8">
-        <div>
-            <h1 class="text-3xl font-bold text-slate-900">Duty Roster</h1>
-            <p class="text-slate-600 mt-2">Manage assigned doctors, staff, shifts, rooms, and responsibilities with filters and reports.</p>
-        </div>
-        <div class="flex flex-col sm:flex-row gap-3">
-            <a href="{{ route('duty-rosters.create') }}" class="inline-flex items-center justify-center px-6 py-3 rounded-2xl bg-blue-600 text-white font-semibold shadow hover:bg-blue-700 transition">+ Add Roster</a>
-            <a href="{{ route('duty-rosters.print', request()->query()) }}" target="_blank" class="inline-flex items-center justify-center px-6 py-3 rounded-2xl bg-slate-100 text-slate-800 font-semibold shadow hover:bg-slate-200 transition">Print</a>
-            <a href="{{ route('duty-rosters.export-pdf', request()->query()) }}" class="inline-flex items-center justify-center px-6 py-3 rounded-2xl bg-slate-100 text-slate-800 font-semibold shadow hover:bg-slate-200 transition">Export PDF</a>
-        </div>
-    </div>
+    <x-listing-header
+        title="Duty Roster"
+        description="Manage assigned doctors, staff, shifts, rooms, and responsibilities."
+        section="Scheduling"
+        :total="$rosters->total()"
+        record-label="duty roster entry"
+        :create-url="route('duty-rosters.create')"
+        create-label="Add Roster"
+    >
+        <x-slot:actions>
+            <x-print-button :href="route('duty-rosters.print', request()->query())" target="_blank" class="listing-secondary-action" />
+            <a href="{{ route('duty-rosters.export-pdf', request()->query()) }}" class="listing-secondary-action">Export PDF</a>
+        </x-slot:actions>
+    </x-listing-header>
 
     <div class="grid gap-5 xl:grid-cols-[1fr_320px] mb-8">
         <div class="rounded-3xl border border-slate-200 bg-white shadow-sm p-6">
@@ -104,11 +107,11 @@
                     </div>
                     <div class="rounded-3xl border border-slate-200 p-4 bg-white">
                         <p class="text-sm text-slate-500">Active entries</p>
-                        <p class="text-3xl font-bold text-emerald-700">{{ $rosters->where('is_active', true)->count() }}</p>
+                        <p class="text-3xl font-bold text-emerald-700">{{ $activeRosterCount }}</p>
                     </div>
                     <div class="rounded-3xl border border-slate-200 p-4 bg-white">
                         <p class="text-sm text-slate-500">Inactive entries</p>
-                        <p class="text-3xl font-bold text-rose-700">{{ $rosters->where('is_active', false)->count() }}</p>
+                        <p class="text-3xl font-bold text-rose-700">{{ $inactiveRosterCount }}</p>
                     </div>
                 </div>
             </div>
@@ -172,8 +175,6 @@
         </div>
     </div>
 
-    <div class="mt-4">
-        {{ $rosters->links() }}
-    </div>
+    <x-pagination :paginator="$rosters" label="duty roster entries" />
 </div>
 @endsection

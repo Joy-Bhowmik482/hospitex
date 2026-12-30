@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Bed;
 use App\Models\Room;
+use App\Models\BedAllocation;
 use Illuminate\Http\Request;
 
 class BedController extends Controller
@@ -11,9 +12,11 @@ class BedController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $beds = Bed::with('room.ward', 'allocations')->get();
+        $beds = Bed::with('room.ward', 'allocations')->orderBy('id')->paginate($this->perPage($request))->withQueryString();
+       
+        // dd($beds); // Accessing the allocation_status of the first bed's allocation
         return view('beds.list', compact('beds'));
     }
 

@@ -34,10 +34,10 @@ class DailyReportService extends BaseReportService
             'today_admissions' => $todayAdmissions,
             'today_discharges' => $todayDischarges,
             'today_appointments' => $todayAppointments,
-            'today_surgeries' => 0,
+            'today_surgeries' => null,
             'today_revenue' => $todayRevenue,
-            'today_pharmacy_sales' => 0,
-            'today_lab_tests' => 0,
+            'today_pharmacy_sales' => null,
+            'today_lab_tests' => null,
             'active_patients' => $activePatients,
             'emergency_cases' => $emergencyAdmissions,
         ];
@@ -53,11 +53,17 @@ class DailyReportService extends BaseReportService
         $appointments = Appointment::whereDate('appointment_date', $today)
             ->with(['patient', 'doctor'])
             ->orderBy('appointment_date')
-            ->paginate(15);
+            ->orderBy('appointment_time')
+            ->orderBy('id')
+            ->paginate($this->perPage, ['*'], 'appointments_page')
+            ->withQueryString();
 
         $admissions = Admission::whereDate('admitted_at', $today)
             ->with(['patient', 'doctor', 'department'])
-            ->paginate(15);
+            ->orderBy('admitted_at')
+            ->orderBy('id')
+            ->paginate($this->perPage, ['*'], 'admissions_page')
+            ->withQueryString();
 
         return [
             'appointments' => $appointments,
