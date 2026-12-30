@@ -55,7 +55,7 @@ class PharmacyReportService extends BaseReportService
      */
     public function generateData(): array
     {
-        $items = InventoryItem::paginate(20);
+        $items = InventoryItem::orderBy('id')->paginate($this->perPage)->withQueryString();
 
         return [
             'items'     => $items,

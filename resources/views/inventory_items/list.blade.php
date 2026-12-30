@@ -5,30 +5,32 @@
 <div class="max-w-7xl mx-auto">
     <!-- Page Header -->
     <div class="mb-8">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="text-3xl font-bold text-slate-800 mb-2">Consumables</h2>
-                <p class="text-slate-600">Manage disposable and regularly used medical items inventory</p>
-            </div>
-            <div class="flex gap-3">
-                <button class="bg-slate-100 text-slate-700 font-semibold py-3 px-4 rounded-lg hover:bg-slate-200 transition flex items-center gap-2">
+        <div class="listing-page-header">
+            <div class="listing-page-heading">
+                <div class="listing-page-copy">
+                    <span class="listing-page-eyebrow">Inventory</span>
+                    <h1>Consumables</h1>
+                    <p>Manage disposable and regularly used medical items inventory.</p>
+                </div>
+                <div class="listing-page-actions flex gap-3">
+                <div class="listing-header-total" aria-label="{{ number_format($inventoryItems->total()) }} items">
+                    <strong>{{ number_format($inventoryItems->total()) }}</strong>
+                    <span>items</span>
+                </div>
+                <button id="inventory-export" type="button" @if($inventoryItems->isEmpty()) disabled @endif class="listing-secondary-action disabled:cursor-not-allowed disabled:opacity-50">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                     </svg>
                     Export
                 </button>
-                <button class="bg-slate-100 text-slate-700 font-semibold py-3 px-4 rounded-lg hover:bg-slate-200 transition flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
-                    </svg>
-                    Print
-                </button>
-                <a href="{{ route('inventory-items.create') }}" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:shadow-lg transform hover:-translate-y-0.5 transition duration-200 flex items-center gap-2">
+                <x-print-button class="listing-secondary-action" />
+                <a href="{{ route('inventory-items.create') }}" class="listing-primary-action">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                     </svg>
                     Add Item
                 </a>
+                </div>
             </div>
         </div>
     </div>
@@ -39,7 +41,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-slate-600">Total Items</p>
-                    <p class="text-2xl font-bold text-slate-800">{{ $inventoryItems->count() }}</p>
+                    <p class="text-2xl font-bold text-slate-800">{{ $totalItems }}</p>
                 </div>
                 <div class="bg-blue-100 p-3 rounded-lg">
                     <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -53,7 +55,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-slate-600">Low Stock Items</p>
-                    <p class="text-2xl font-bold text-red-600">{{ $inventoryItems->where('qty_on_hand', '<=', 'reorder_level')->count() }}</p>
+                    <p class="text-2xl font-bold text-red-600">{{ $lowStockCount }}</p>
                 </div>
                 <div class="bg-red-100 p-3 rounded-lg">
                     <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -67,7 +69,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-slate-600">Expiring Soon</p>
-                    <p class="text-2xl font-bold text-yellow-600">{{ $inventoryItems->where('expiry_date', '<=', now()->addDays(30))->count() }}</p>
+                    <p class="text-2xl font-bold text-yellow-600">{{ $expiringSoonCount }}</p>
                 </div>
                 <div class="bg-yellow-100 p-3 rounded-lg">
                     <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -81,7 +83,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-slate-600">Total Value</p>
-                    <p class="text-2xl font-bold text-slate-800">${{ number_format($inventoryItems->sum(function($item) { return $item->qty_on_hand * ($item->unit_cost ?? 0); }), 0) }}</p>
+                    <p class="text-2xl font-bold text-slate-800">${{ number_format($totalValue, 0) }}</p>
                 </div>
                 <div class="bg-indigo-100 p-3 rounded-lg">
                     <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -93,7 +95,7 @@
     </div>
 
     <!-- Low Stock Alert -->
-    @if($inventoryItems->where('qty_on_hand', '<=', 'reorder_level')->count() > 0)
+    @if($lowStockCount > 0)
     <div class="bg-red-50 border border-red-200 rounded-xl p-6 mb-6">
         <div class="flex items-start gap-4">
             <div class="bg-red-100 p-2 rounded-lg">
@@ -103,15 +105,15 @@
             </div>
             <div>
                 <h3 class="text-lg font-semibold text-red-800 mb-2">Low Stock Alert</h3>
-                <p class="text-red-700 mb-3">{{ $inventoryItems->where('qty_on_hand', '<=', 'reorder_level')->count() }} items are running low on stock and need to be reordered.</p>
-                <button class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">View Low Stock Items</button>
+                <p class="text-red-700 mb-3">{{ $lowStockCount }} items are running low on stock and need to be reordered.</p>
+                <a href="{{ route('inventory-items.index', array_merge(request()->except('page'), ['stock_status' => 'low-stock'])) }}" class="inline-flex items-center bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">View Low Stock Items</a>
             </div>
         </div>
     </div>
     @endif
 
     <!-- Expiring Items Alert -->
-    @if($inventoryItems->where('expiry_date', '<=', now()->addDays(30))->count() > 0)
+    @if($expiringSoonCount > 0)
     <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-6 mb-6">
         <div class="flex items-start gap-4">
             <div class="bg-yellow-100 p-2 rounded-lg">
@@ -121,54 +123,54 @@
             </div>
             <div>
                 <h3 class="text-lg font-semibold text-yellow-800 mb-2">Items Expiring Soon</h3>
-                <p class="text-yellow-700 mb-3">{{ $inventoryItems->where('expiry_date', '<=', now()->addDays(30))->count() }} items will expire within the next 30 days.</p>
-                <button class="bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700 transition">View Expiring Items</button>
+                <p class="text-yellow-700 mb-3">{{ $expiringSoonCount }} items will expire within the next 30 days.</p>
+                <a href="{{ route('inventory-items.index', array_merge(request()->except('page'), ['expiry_status' => 'expiring-soon'])) }}" class="inline-flex items-center bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700 transition">View Expiring Items</a>
             </div>
         </div>
     </div>
     @endif
 
     <!-- Search and Filter Section -->
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+    <form id="inventory-toolbar" action="{{ route('inventory-items.index') }}" method="GET" class="inventory-toolbar bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Search Items</label>
-                <input type="text" placeholder="Item name, SKU, or supplier..." class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <label for="inventory-search" class="block text-sm font-medium text-slate-700 mb-2">Search items</label>
+                <input id="inventory-search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="Item name, SKU, or unit..." class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
             </div>
             <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Category</label>
-                <select class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option>All Categories</option>
-                    <option>Medical Supplies</option>
-                    <option>Pharmaceuticals</option>
-                    <option>Laboratory</option>
-                    <option>Surgical</option>
+                <label for="inventory-category" class="block text-sm font-medium text-slate-700 mb-2">Category</label>
+                <select id="inventory-category" name="category" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="" {{ ($filters['category'] ?? '') === '' ? 'selected' : '' }}>All categories</option>
+                    @foreach ($inventoryCategories as $category)
+                        <option value="{{ mb_strtolower($category) }}" @selected(($filters['category'] ?? '') === mb_strtolower($category))>{{ $category }}</option>
+                    @endforeach
                 </select>
             </div>
             <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Stock Status</label>
-                <select class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option>All Items</option>
-                    <option>In Stock</option>
-                    <option>Low Stock</option>
-                    <option>Out of Stock</option>
+                <label for="inventory-stock-status" class="block text-sm font-medium text-slate-700 mb-2">Stock status</label>
+                <select id="inventory-stock-status" name="stock_status" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="" {{ ($filters['stock_status'] ?? '') === '' ? 'selected' : '' }}>All items</option>
+                    <option value="in-stock" @selected(($filters['stock_status'] ?? '') === 'in-stock')>In stock</option>
+                    <option value="low-stock" @selected(($filters['stock_status'] ?? '') === 'low-stock')>Low stock</option>
+                    <option value="out-of-stock" @selected(($filters['stock_status'] ?? '') === 'out-of-stock')>Out of stock</option>
                 </select>
             </div>
             <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Expiry Status</label>
-                <select class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option>All Items</option>
-                    <option>Expiring Soon</option>
-                    <option>Expired</option>
-                    <option>Valid</option>
+                <label for="inventory-expiry-status" class="block text-sm font-medium text-slate-700 mb-2">Expiry status</label>
+                <select id="inventory-expiry-status" name="expiry_status" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="" {{ ($filters['expiry_status'] ?? '') === '' ? 'selected' : '' }}>All items</option>
+                    <option value="expiring-soon" @selected(($filters['expiry_status'] ?? '') === 'expiring-soon')>Expiring within 30 days</option>
+                    <option value="expired" @selected(($filters['expiry_status'] ?? '') === 'expired')>Expired</option>
+                    <option value="valid" @selected(($filters['expiry_status'] ?? '') === 'valid')>Valid</option>
+                    <option value="no-expiry" @selected(($filters['expiry_status'] ?? '') === 'no-expiry')>No expiry date</option>
                 </select>
             </div>
         </div>
         <div class="flex gap-3 mt-4">
-            <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Apply Filters</button>
-            <button class="bg-slate-100 text-slate-700 px-4 py-2 rounded-lg hover:bg-slate-200 transition">Clear Filters</button>
+            <button id="inventory-apply-filters" type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Apply filters</button>
+            <a id="inventory-clear-filters" href="{{ route('inventory-items.index') }}" class="inline-flex items-center bg-slate-100 text-slate-700 px-4 py-2 rounded-lg hover:bg-slate-200 transition">Clear filters</a>
         </div>
-    </div>
+    </form>
 
     <!-- Success Message -->
     @if (session('success'))
@@ -183,7 +185,7 @@
         <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-12 text-center">
             <div class="text-6xl mb-4">📦</div>
             <h3 class="text-xl font-semibold text-slate-800 mb-2">No Inventory Items Found</h3>
-            <p class="text-slate-600 mb-6">There are no inventory items in the system yet. Click the button below to add a new item.</p>
+            <p class="text-slate-600 mb-6">{{ $totalItems === 0 ? 'There are no inventory items in the system yet.' : 'No items match the selected search and filters.' }} Click the button below to add a new item.</p>
             <a href="{{ route('inventory-items.create') }}" class="inline-block bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-2 px-6 rounded-lg hover:shadow-lg transition">
                 Add Your First Item
             </a>
@@ -196,7 +198,7 @@
                 <p class="text-sm text-slate-600">Complete list of all consumable items</p>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full">
+                <table class="w-full" data-inventory-table>
                     <!-- Table Header -->
                     <thead>
                         <tr class="bg-gradient-to-r from-blue-50 to-blue-100 border-b border-slate-200">
@@ -215,7 +217,13 @@
                     <!-- Table Body -->
                     <tbody class="divide-y divide-slate-200">
                         @foreach ($inventoryItems as $item)
-                            <tr class="hover:bg-slate-50 transition">
+                            <tr class="hover:bg-slate-50 transition"
+                                data-inventory-row
+                                data-search="{{ mb_strtolower($item->name . ' ' . ($item->sku ?? '') . ' ' . ($item->supplier ?? '')) }}"
+                                data-category="{{ mb_strtolower($item->category ?? 'General') }}"
+                                data-stock-status="{{ $item->qty_on_hand <= 0 ? 'out-of-stock' : ($item->qty_on_hand <= $item->reorder_level ? 'low-stock' : 'in-stock') }}"
+                                data-low-stock="{{ $item->qty_on_hand <= $item->reorder_level ? 'true' : 'false' }}"
+                                data-expiry-status="{{ !$item->expiry_date ? 'no-expiry' : ($item->expiry_date->lt(today()) ? 'expired' : ($item->expiry_date->lte(today()->addDays(30)) ? 'expiring-soon' : 'valid')) }}">
                                 <td class="px-6 py-4 text-sm text-slate-700">
                                     <div class="flex items-center gap-3">
                                         <div class="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center">
@@ -241,7 +249,7 @@
                                 <td class="px-6 py-4 text-sm text-slate-700">{{ $item->supplier ?? 'N/A' }}</td>
                                 <td class="px-6 py-4 text-sm text-slate-700">
                                     @if($item->expiry_date)
-                                        <span class="@if($item->expiry_date <= now()) text-red-600 @elseif($item->expiry_date <= now()->addDays(30)) text-yellow-600 @else text-slate-700 @endif">
+                                        <span class="@if($item->expiry_date->lt(today())) text-red-600 @elseif($item->expiry_date->lte(today()->addDays(30))) text-yellow-600 @else text-slate-700 @endif">
                                             {{ $item->expiry_date->format('M d, Y') }}
                                         </span>
                                     @else
@@ -271,11 +279,11 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                             </svg>
                                         </a>
-                                        <button class="text-green-600 hover:text-green-800 p-1 rounded transition" title="Add Stock">
+                                        <a href="{{ route('inventory-items.show', $item) }}#add-movement" class="text-green-600 hover:text-green-800 p-1 rounded transition" aria-label="Add stock to {{ $item->name }}" title="Add Stock">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                                             </svg>
-                                        </button>
+                                        </a>
                                         <form action="{{ route('inventory-items.destroy', $item) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this item?')">
                                             @csrf
                                             @method('DELETE')
@@ -294,6 +302,48 @@
             </div>
         </div>
     @endif
+    <x-pagination :paginator="$inventoryItems" label="items" />
 </div>
 
 @endsection
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const table = document.querySelector('[data-inventory-table]');
+            const rows = table ? Array.from(table.querySelectorAll('[data-inventory-row]')) : [];
+            const exportButton = document.getElementById('inventory-export');
+
+            if (exportButton && table) {
+                exportButton.addEventListener('click', function () {
+                    const headers = Array.from(table.querySelectorAll('thead th'))
+                        .slice(0, 9)
+                        .map(function (cell) { return cell.textContent.trim(); });
+                    const visibleRows = rows;
+                    const csvCell = function (value) {
+                        const text = value.replace(/\r?\n/g, ' ').trim();
+                        const safeText = /^[\t\r ]*[=+\-@]/.test(text) ? `'${text}` : text;
+                        return `"${safeText.replace(/"/g, '""')}"`;
+                    };
+                    const csv = '\uFEFF' + [headers]
+                        .concat(visibleRows.map(function (row) {
+                            return Array.from(row.querySelectorAll('td'))
+                                .slice(0, 9)
+                                .map(function (cell) { return cell.textContent.trim(); });
+                        }))
+                        .map(function (line) { return line.map(csvCell).join(','); })
+                        .join('\r\n');
+                    const downloadUrl = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = downloadUrl;
+                    downloadLink.download = 'hospitex-inventory-items.csv';
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    downloadLink.remove();
+                    URL.revokeObjectURL(downloadUrl);
+                });
+            }
+
+        });
+    </script>
+@endpush

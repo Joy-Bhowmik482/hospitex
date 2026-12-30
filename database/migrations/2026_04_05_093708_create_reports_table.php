@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('type'); // e.g., patient, financial, daily
             $table->json('parameters')->nullable(); // filters, dates, etc.
             $table->json('data')->nullable(); // generated report data
+            $table->boolean('is_favorite')->default(false);
             $table->unsignedBigInteger('created_by');
             $table->timestamps();
 

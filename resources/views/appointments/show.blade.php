@@ -11,12 +11,7 @@
         </div>
 
         <div class="flex flex-wrap gap-2">
-            <button
-                onclick="window.print()"
-                class="bg-white hover:bg-gray-100 text-blue-700 font-semibold py-2 px-4 rounded-lg transition"
-                type="button">
-                🖨️ Print
-            </button>
+            <x-print-button class="bg-white hover:bg-gray-100 text-blue-700 font-semibold py-2 px-4 rounded-lg transition" />
 
             <a href="{{ route('appointments.edit', $appointment) }}"
                class="bg-white hover:bg-gray-100 text-blue-700 font-semibold py-2 px-4 rounded-lg transition">
@@ -72,7 +67,7 @@
                     <div class="space-y-2 text-sm">
                         <div class="flex justify-between gap-3">
                             <span class="text-gray-500">Appointment No:</span>
-                            <span class="font-semibold text-gray-900">{{ $appointment->appointment_no ?? '—' }}</span>
+                            <span class="font-semibold text-gray-900" data-print-reference-source>{{ $appointment->appointment_no ?? '—' }}</span>
                         </div>
 
                         <div class="flex justify-between gap-3">

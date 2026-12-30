@@ -58,6 +58,11 @@
 
         <div>
             <label class="block text-sm font-semibold text-slate-700 mb-2">Assigned Roles</label>
+            @if ($user->roles->contains(fn ($role) => $role->slug === 'pending') || $user->roles->isEmpty())
+                <p class="mb-3 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                    This account is awaiting approval. Assign an access role and save to approve it.
+                </p>
+            @endif
             <div class="grid gap-3 md:grid-cols-2">
                 @foreach ($roles as $role)
                     <label class="inline-flex items-center gap-2 rounded-xl border border-slate-200 p-3">

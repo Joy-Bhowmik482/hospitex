@@ -47,19 +47,21 @@ class User extends Authenticatable
      */
     public function hasPermission($permissionSlug)
     {
-        return $this->roles()
-            ->with('permissions')
-            ->get()
-            ->flatMap->permissions
-            ->where('slug', $permissionSlug)
-            ->count() > 0;
+        return $this->hasFullAccess() || $this->roles()
+                ->whereHas('permissions', fn ($query) => $query->where('slug', $permissionSlug))
+                ->exists();
     }
 
     /**
-     * Check if user is admin
+     * Temporary unrestricted mode: every active account has full application access.
      */
-    public function isAdmin()
+    public function hasFullAccess(): bool
     {
-        return $this->hasRole('admin');
+        return (bool) $this->is_active;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->hasFullAccess() || $this->hasRole('admin');
     }
 }

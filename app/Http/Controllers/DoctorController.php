@@ -8,9 +8,9 @@ use Illuminate\Http\Request;
 
 class DoctorController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $doctors = Doctor::with('department')->get();
+        $doctors = Doctor::with('department')->orderBy('id')->paginate($this->perPage($request))->withQueryString();
         return view('doctors.index', compact('doctors'));
     }
 

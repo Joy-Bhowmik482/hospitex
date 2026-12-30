@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <style>
-        body { font-family: Arial, sans-serif; color: #333; }
-        .header { background: #1f2937; color: white; padding: 20px; text-align: center; }
+        body { font-family: Inter, Arial, sans-serif; font-size: 14px; line-height: 1.5; color: #333; }
+        .header { background: #123b35; color: white; padding: 20px; text-align: center; }
         .title { font-size: 24px; font-weight: bold; margin: 0; }
         .subtitle { font-size: 14px; color: #ccc; margin: 5px 0 0 0; }
         .date { font-size: 12px; color: #ccc; margin-top: 10px; }
@@ -24,6 +24,7 @@
 </head>
 <body>
     <div class="header">
+        <x-report.brand inverse />
         <h1 class="title">Patient Report</h1>
         <p class="subtitle">Comprehensive Patient Statistics and Analysis</p>
         <p class="date">Generated on {{ now()->format('M d, Y H:i') }}</p>

@@ -14,9 +14,12 @@ class AdmissionController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $admissions = Admission::with('patient', 'doctor', 'department', 'createdBy', 'bedAllocations')->get();
+        $admissions = Admission::with('patient', 'doctor', 'department', 'createdBy', 'bedAllocations')
+            ->orderBy('id')
+            ->paginate($this->perPage($request))
+            ->withQueryString();
         return view('admissions.list', compact('admissions'));
     }
 

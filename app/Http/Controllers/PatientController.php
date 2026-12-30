@@ -10,9 +10,9 @@ class PatientController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $patients = Patient::all();
+        $patients = Patient::orderBy('id')->paginate($this->perPage($request))->withQueryString();
         return view('patients.list', compact('patients'));
     }
 
@@ -62,6 +62,14 @@ class PatientController extends Controller
      */
     public function show(Patient $patient)
     {
+        $patient->loadCount(['appointments', 'admissions', 'labOrders', 'invoices']);
+        $patient->load([
+            'appointments' => fn ($query) => $query->with('doctor')->latest('appointment_date')->limit(8),
+            'admissions' => fn ($query) => $query->with(['doctor', 'department'])->latest('admitted_at')->limit(8),
+            'labOrders' => fn ($query) => $query->with('items')->latest('ordered_at')->limit(8),
+            'invoices' => fn ($query) => $query->latest('invoice_date')->limit(8),
+        ]);
+
         return view('patients.show', compact('patient'));
     }
 

@@ -1,192 +1,113 @@
 @extends('includePage')
 
 @section('content')
+@php($hasFilters = request()->filled('user_id') || request()->filled('action') || request()->filled('date_from') || request()->filled('date_to') || request()->filled('route'))
 
-<div class="max-w-7xl mx-auto py-8">
+<div class="mx-auto max-w-7xl space-y-6">
+    <x-listing-header
+        title="Activity Logs"
+        description="Track user activity and system actions across the application."
+        section="Administration"
+        :total="$logs->total()"
+        record-label="activity log"
+    >
+        <x-slot:actions>
+            <a href="{{ route('activity-logs.login-history') }}" class="listing-secondary-action">Login History</a>
+            <a href="{{ route('activity-logs.audit-trail') }}" class="listing-secondary-action">Audit Trail</a>
+        </x-slot:actions>
+    </x-listing-header>
 
-    <!-- Header -->
-    <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <form method="GET" action="{{ route('activity-logs.index') }}" class="listing-toolbar" aria-label="Activity log filters">
+        <label class="listing-filter-control">
+            User
+            <select name="user_id">
+                <option value="">All users</option>
+                @foreach ($users as $user)
+                    <option value="{{ $user->id }}" @selected((string) request('user_id') === (string) $user->id)>{{ $user->name }}</option>
+                @endforeach
+            </select>
+        </label>
 
-        <div>
-            <h1 class="text-3xl font-bold text-slate-900">Activity Logs</h1>
-            <p class="text-slate-600 mt-2">
-                Track user activity and system actions across the application.
-            </p>
-        </div>
+        <label class="listing-filter-control">
+            Action
+            <select name="action">
+                <option value="">All actions</option>
+                @foreach ($actions as $action)
+                    <option value="{{ $action }}" @selected(request('action') === $action)>{{ ucfirst(str_replace('_', ' ', $action)) }}</option>
+                @endforeach
+            </select>
+        </label>
 
-        <div class="flex flex-wrap gap-3">
-            <a href="{{ route('activity-logs.login-history') }}"
-               class="rounded-2xl border border-slate-200 bg-white px-6 py-3 text-slate-700 font-semibold hover:bg-slate-50 transition">
-                Login History
-            </a>
+        <label class="listing-filter-control">
+            From date
+            <input type="date" name="date_from" value="{{ request('date_from') }}">
+        </label>
 
-            <a href="{{ route('activity-logs.audit-trail') }}"
-               class="rounded-2xl border border-slate-200 bg-white px-6 py-3 text-slate-700 font-semibold hover:bg-slate-50 transition">
-                Audit Trail
-            </a>
-        </div>
+        <label class="listing-filter-control">
+            To date
+            <input type="date" name="date_to" value="{{ request('date_to') }}">
+        </label>
 
-    </div>
+        <label class="listing-filter-control">
+            Route or module
+            <input type="search" name="route" value="{{ request('route') }}" placeholder="Filter by route">
+        </label>
 
-    <!-- Filters -->
-    <div class="mb-8 rounded-3xl border border-slate-200 bg-white shadow-sm p-6">
+        <button type="submit" class="listing-filter-submit">Apply filters</button>
+        @if ($hasFilters)
+            <a href="{{ route('activity-logs.index') }}" class="listing-clear-filters">Clear filters</a>
+        @endif
+    </form>
 
-        <form method="GET" class="grid gap-4 lg:grid-cols-5">
-
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-2">User</label>
-                <select name="user_id" class="w-full rounded-2xl border border-slate-200 px-4 py-3">
-                    <option value="">All Users</option>
-                    @foreach($users as $user)
-                        <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
-                            {{ $user->name }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-2">Action</label>
-                <select name="action" class="w-full rounded-2xl border border-slate-200 px-4 py-3">
-                    <option value="">All Actions</option>
-                    @foreach($actions as $action)
-                        <option value="{{ $action }}" {{ request('action') == $action ? 'selected' : '' }}>
-                            {{ ucfirst($action) }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-2">Date From</label>
-                <input type="date" name="date_from"
-                       value="{{ request('date_from') }}"
-                       class="w-full rounded-2xl border border-slate-200 px-4 py-3">
-            </div>
-
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-2">Date To</label>
-                <input type="date" name="date_to"
-                       value="{{ request('date_to') }}"
-                       class="w-full rounded-2xl border border-slate-200 px-4 py-3">
-            </div>
-
-            <div class="flex items-end gap-3">
-                <button type="submit"
-                        class="w-full rounded-2xl bg-blue-600 px-6 py-3 text-white font-semibold hover:bg-blue-700 transition">
-                    Filter
-                </button>
-
-                <a href="{{ route('activity-logs.index') }}"
-                   class="rounded-2xl border border-slate-200 px-6 py-3 text-slate-700 font-semibold hover:bg-slate-50 transition">
-                    Reset
-                </a>
-            </div>
-
-        </form>
-
-    </div>
-
-    <!-- Empty State -->
     @if ($logs->isEmpty())
-
-        <div class="rounded-3xl border border-slate-200 bg-white shadow-sm p-12 text-center">
-            <div class="text-6xl mb-4">📝</div>
-            <h3 class="text-xl font-semibold text-slate-900 mb-2">No Activity Recorded</h3>
-            <p class="text-slate-600">
-                There are no activity logs yet. Actions will appear here as users interact with the system.
-            </p>
-        </div>
-
+        <x-listing-empty
+            title="No activity recorded"
+            :description="$hasFilters ? 'No activity matches these filters. Clear them to review all recorded events.' : 'System actions will appear here as users interact with Hospitex.'"
+            :action-url="$hasFilters ? route('activity-logs.index') : null"
+            :action-label="$hasFilters ? 'Clear filters' : null"
+        />
     @else
-
-        <!-- Table -->
-        <div class="rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-
-            <div class="overflow-x-auto">
-
-                <table class="min-w-full text-left text-sm text-slate-700">
-
-                    <thead class="bg-slate-50">
+        <section class="listing-results-card" aria-label="Activity log records">
+            <div class="listing-table-viewport">
+                <table class="listing-table">
+                    <thead>
                         <tr>
-                            <th class="px-5 py-4 text-xs font-semibold uppercase">Time</th>
-                            <th class="px-5 py-4 text-xs font-semibold uppercase">User</th>
-                            <th class="px-5 py-4 text-xs font-semibold uppercase">Action</th>
-                            <th class="px-5 py-4 text-xs font-semibold uppercase">Description</th>
-                            <th class="px-5 py-4 text-xs font-semibold uppercase">Route</th>
-                            <th class="px-5 py-4 text-xs font-semibold uppercase">IP Address</th>
-                            <th class="px-5 py-4 text-xs font-semibold uppercase text-right">Action</th>
+                            <th scope="col">Time</th>
+                            <th scope="col">User</th>
+                            <th scope="col">Action</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Route</th>
+                            <th scope="col">IP address</th>
+                            <th scope="col" class="listing-action-heading">Actions</th>
                         </tr>
                     </thead>
-
-                    <tbody class="divide-y divide-slate-200">
-
+                    <tbody>
                         @foreach ($logs as $log)
-                            <tr class="hover:bg-slate-50 transition">
-
-                                <td class="px-5 py-4 font-semibold text-slate-800">
-                                    {{ $log->created_at->format('M d, Y H:i') }}
+                            <tr>
+                                <td><time datetime="{{ $log->created_at->toIso8601String() }}">{{ $log->created_at->format('M d, Y g:i A') }}</time></td>
+                                <td>
+                                    <strong>{{ $log->user->name ?? 'System' }}</strong>
+                                    @if ($log->user?->email)
+                                        <small class="block text-slate-500">{{ $log->user->email }}</small>
+                                    @endif
                                 </td>
-
-                                <td class="px-5 py-4">
-                                    <p class="font-semibold text-slate-900">
-                                        {{ $log->user->name ?? 'System' }}
-                                    </p>
-                                    <p class="text-xs text-slate-500">
-                                        {{ $log->user->email ?? '' }}
-                                    </p>
+                                <td><span class="listing-filter-chip">{{ ucfirst(str_replace('_', ' ', $log->action)) }}</span></td>
+                                <td>{{ $log->description ?: '—' }}</td>
+                                <td><code>{{ $log->route ?: '—' }}</code></td>
+                                <td><code>{{ $log->ip_address ?: '—' }}</code></td>
+                                <td class="listing-action-cell">
+                                    <x-action-buttons>
+                                        <x-action-button action="view" :href="route('activity-logs.show', $log)" label="View activity log details" />
+                                    </x-action-buttons>
                                 </td>
-
-                                <td class="px-5 py-4">
-                                    <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold
-                                        @if($log->action === 'login') bg-green-100 text-green-800
-                                        @elseif($log->action === 'logout') bg-gray-100 text-gray-800
-                                        @elseif($log->action === 'create') bg-blue-100 text-blue-800
-                                        @elseif($log->action === 'update') bg-yellow-100 text-yellow-800
-                                        @elseif($log->action === 'delete') bg-red-100 text-red-800
-                                        @else bg-slate-100 text-slate-800
-                                        @endif">
-                                        {{ ucfirst(str_replace('_', ' ', $log->action)) }}
-                                    </span>
-                                </td>
-
-                                <td class="px-5 py-4">
-                                    {{ $log->description ?? 'N/A' }}
-                                </td>
-
-                                <td class="px-5 py-4 font-mono text-xs">
-                                    {{ $log->route ?? 'N/A' }}
-                                </td>
-
-                                <td class="px-5 py-4 font-mono text-xs">
-                                    {{ $log->ip_address ?? 'N/A' }}
-                                </td>
-
-                                <td class="px-5 py-4 text-right">
-                                    <a href="{{ route('activity-logs.show', $log) }}"
-                                       class="px-3 py-2 rounded-2xl bg-slate-100 text-xs font-semibold hover:bg-slate-200">
-                                        View
-                                    </a>
-                                </td>
-
                             </tr>
                         @endforeach
-
                     </tbody>
-
                 </table>
-
             </div>
-
-        </div>
-
-        <!-- Pagination -->
-        <div class="mt-4">
-            {{ $logs->links() }}
-        </div>
-
+        </section>
     @endif
 
+    <x-pagination :paginator="$logs" label="activity logs" />
 </div>
-
 @endsection

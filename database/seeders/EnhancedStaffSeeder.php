@@ -21,10 +21,11 @@ class EnhancedStaffSeeder extends Seeder
             'Attendant Vinod', 'Attendant Ramesh', 'Attendant Suresh'
         ];
         
-        $positions = ['Nurse', 'Lab Technician', 'Receptionist', 'Pharmacist', 'Attendant', 'Administrative Staff'];
-
-        foreach ($staffNames as $index => $name) {
+        foreach ($staffNames as $name) {
             $email = strtolower(str_replace(' ', '.', $name) . '@hospitex.com');
+            $designation = str_starts_with($name, 'Lab Technician')
+                ? 'Lab Technician'
+                : explode(' ', $name, 2)[0];
             
             $user = User::where('email', $email)->first();
             if (!$user) {
@@ -39,11 +40,11 @@ class EnhancedStaffSeeder extends Seeder
             if (!Staff::where('user_id', $user->id)->exists()) {
                 Staff::create([
                     'user_id' => $user->id,
+                    'name' => $name,
                     'department_id' => $departments->random()->id,
-                    'position' => $positions[array_rand($positions)],
-                    'phone' => '9' . rand(100000000, 999999999),
-                    'address' => 'Staff Address ' . ($index + 1),
-                    'hire_date' => now()->subMonths(rand(1, 60))->toDateString(),
+                    'designation' => $designation,
+                    'joining_date' => now()->subMonths(rand(1, 60))->toDateString(),
+                    'salary' => rand(30000, 80000),
                     'is_active' => true,
                 ]);
             }

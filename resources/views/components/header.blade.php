@@ -55,6 +55,7 @@
   @include('components.header.mobile')
 
 </header>
+@include('components.action-icons')
 
 <script>
   // Minimal JS for header interactions (vanilla)

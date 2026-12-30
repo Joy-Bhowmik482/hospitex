@@ -183,13 +183,12 @@
 document.addEventListener('DOMContentLoaded', function () {
     const dischargeAt = document.getElementById('discharge_at');
     const status = document.getElementById('status');
-
     function syncStatusWithDischargeDate() {
         if (dischargeAt.value) {
             status.value = 'Discharged';
            
         } else {
-          
+            status.value = 'Admitted';
         }
     }
 

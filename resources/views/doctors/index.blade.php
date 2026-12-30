@@ -3,16 +3,15 @@
 @section('content')
 
 <div class="max-w-7xl mx-auto">
-    <!-- Page Header -->
-    <div class="mb-8 flex items-center justify-between">
-        <div>
-            <h2 class="text-3xl font-bold text-slate-800 mb-2">Doctors Directory</h2>
-            <p class="text-slate-600">Manage hospital doctors and their information.</p>
-        </div>
-        <a href="{{ route('doctors.create') }}" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:shadow-lg transform hover:-translate-y-0.5 transition duration-200">
-            + Add New Doctor
-        </a>
-    </div>
+    <x-listing-header
+        title="Doctors Directory"
+        section="Care team"
+        description="Review clinical profiles, specialties, and department assignments."
+        :total="$doctors->total()"
+        record-label="doctor"
+        :create-url="route('doctors.create')"
+        create-label="Add doctor"
+    />
 
     <!-- Success Message -->
     @if (session('success'))
@@ -24,14 +23,12 @@
 
     <!-- No Doctors Message -->
     @if ($doctors->isEmpty())
-        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-12 text-center">
-            <div class="text-6xl mb-4">👨‍⚕️</div>
-            <h3 class="text-xl font-semibold text-slate-800 mb-2">No Doctors Found</h3>
-            <p class="text-slate-600 mb-6">There are no doctors in the system yet. Click the button below to add a new doctor.</p>
-            <a href="{{ route('doctors.create') }}" class="inline-block bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-2 px-6 rounded-lg hover:shadow-lg transition">
-                Add Your First Doctor
-            </a>
-        </div>
+        <x-listing-empty
+            title="No doctors found"
+            description="There are no doctor profiles yet. Add a clinician to populate the care team directory."
+            :action-url="route('doctors.create')"
+            action-label="Add first doctor"
+        />
     @else
         <!-- Doctors List Table -->
         <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
@@ -130,4 +127,5 @@
     @endif
 </div>
 
+<x-pagination :paginator="$doctors" label="doctors" />
 @endsection

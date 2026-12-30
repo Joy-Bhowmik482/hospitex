@@ -9,13 +9,13 @@
     </div>
 @else
     <div class="relative" data-dropdown data-open="false">
-      <button onclick="this.closest('[data-dropdown]').setAttribute('data-open', this.closest('[data-dropdown]').getAttribute('data-open')==='true'?'false':'true')" class="flex items-center gap-3 rounded-full border border-slate-200 bg-white px-3 py-2 shadow-sm hover:shadow-md transition">
+      <button aria-label="Open account menu" onclick="this.closest('[data-dropdown]').setAttribute('data-open', this.closest('[data-dropdown]').getAttribute('data-open')==='true'?'false':'true')" class="flex items-center gap-3 rounded-full border border-slate-200 bg-white px-3 py-2 shadow-sm hover:shadow-md transition">
         <div class="h-10 w-10 rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-semibold uppercase">
           {{ substr($user->name ?? 'U', 0, 1) }}
         </div>
         <div class="hidden sm:flex flex-col text-left">
           <span class="text-sm font-semibold text-slate-900">{{ $user->name }}</span>
-          <span class="text-xs text-slate-500">{{ $user->role ?? 'Administrator' }}</span>
+          <span class="text-xs text-slate-500">{{ $user->roles->pluck('name')->join(', ') ?: 'Pending approval' }}</span>
         </div>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500 hidden sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />

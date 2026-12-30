@@ -12,10 +12,60 @@ class InventoryItemController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $inventoryItems = InventoryItem::with('movements')->get();
-        return view('inventory_items.list', compact('inventoryItems'));
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'category' => ['nullable', 'string', 'max:100'],
+            'stock_status' => ['nullable', 'in:in-stock,low-stock,out-of-stock'],
+            'expiry_status' => ['nullable', 'in:expiring-soon,expired,valid,no-expiry'],
+        ]);
+
+        $query = InventoryItem::query()
+            ->when($filters['search'] ?? null, function ($query, string $search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('name', 'like', "%{$search}%")
+                        ->orWhere('sku', 'like', "%{$search}%")
+                        ->orWhere('unit', 'like', "%{$search}%");
+                });
+            });
+
+        if (($filters['stock_status'] ?? null) === 'in-stock') {
+            $query->whereColumn('qty_on_hand', '>', 'reorder_level');
+        } elseif (($filters['stock_status'] ?? null) === 'low-stock') {
+            $query->whereColumn('qty_on_hand', '<=', 'reorder_level');
+        } elseif (($filters['stock_status'] ?? null) === 'out-of-stock') {
+            $query->where('qty_on_hand', '<=', 0);
+        }
+
+        if (($filters['category'] ?? null) && mb_strtolower($filters['category']) !== 'general') {
+            $query->whereRaw('1 = 0');
+        }
+
+        if (($filters['expiry_status'] ?? null) && $filters['expiry_status'] !== 'no-expiry') {
+            $query->whereRaw('1 = 0');
+        }
+
+        $inventoryItems = $query
+            ->orderBy('id')
+            ->paginate($this->perPage($request))
+            ->withQueryString();
+
+        $totalItems = InventoryItem::count();
+        $lowStockCount = InventoryItem::whereColumn('qty_on_hand', '<=', 'reorder_level')->count();
+        $expiringSoonCount = 0;
+        $totalValue = 0;
+        $inventoryCategories = collect(['General']);
+
+        return view('inventory_items.list', compact(
+            'inventoryItems',
+            'totalItems',
+            'lowStockCount',
+            'expiringSoonCount',
+            'totalValue',
+            'inventoryCategories',
+            'filters',
+        ));
     }
 
     /**
@@ -47,10 +97,15 @@ class InventoryItemController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(InventoryItem $inventoryItem)
+    public function show(Request $request, InventoryItem $inventoryItem)
     {
-        $inventoryItem->load('movements.createdByUser');
-        return view('inventory_items.show', compact('inventoryItem'));
+        $movements = $inventoryItem->movements()
+            ->with('createdByUser')
+            ->latest()
+            ->paginate($this->perPage($request))
+            ->withQueryString();
+
+        return view('inventory_items.show', compact('inventoryItem', 'movements'));
     }
 
     /**

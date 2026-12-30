@@ -7,9 +7,9 @@ use Illuminate\Http\Request;
 
 class PermissionController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $permissions = Permission::all();
+        $permissions = Permission::orderBy('id')->paginate($this->perPage($request))->withQueryString();
         return view('permissions.index', compact('permissions'));
     }
 

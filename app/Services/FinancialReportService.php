@@ -66,7 +66,8 @@ class FinancialReportService extends BaseReportService
     public function generateData(): array
     {
         $query = Invoice::with('patient')
-            ->orderByDesc('invoice_date');
+            ->orderByDesc('invoice_date')
+            ->orderByDesc('id');
 
         if ($this->startDate) {
             $query->whereDate('invoice_date', '>=', $this->startDate);
@@ -80,7 +81,7 @@ class FinancialReportService extends BaseReportService
             $query->whereIn('department', $this->departments);
         }
 
-        $invoices = $query->paginate(20);
+        $invoices = $query->paginate($this->perPage)->withQueryString();
 
         return [
             'invoices' => $invoices,

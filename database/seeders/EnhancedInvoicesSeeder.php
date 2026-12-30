@@ -6,53 +6,62 @@ use Illuminate\Database\Seeder;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Patient;
+use App\Models\User;
+use RuntimeException;
 
 class EnhancedInvoicesSeeder extends Seeder
 {
     public function run(): void
     {
         $patients = Patient::all();
-        // Services removed: use fallback defaults when no services available
-        $services = collect();
+        $createdBy = User::where('email', 'test@example.com')->value('id');
+        if (!$createdBy) {
+            throw new RuntimeException('Run the local DatabaseSeeder before seeding invoices.');
+        }
         
         $numInvoices = min(50, $patients->count());
         
         for ($i = 0; $i < $numInvoices; $i++) {
-            $patient = $patients->random();
-            $amount = 0;
-            $status = ['Pending', 'Paid', 'Partially Paid', 'Cancelled'][array_rand(['Pending', 'Paid', 'Partially Paid', 'Cancelled'])];
+            $patient = $patients[$i % $patients->count()];
+            $items = [
+                ['item_type' => 'Service', 'description' => 'Consultation', 'rate' => 500],
+                ['item_type' => 'Lab', 'description' => 'Laboratory tests', 'rate' => 750],
+                ['item_type' => 'Pharmacy', 'description' => 'Medication', 'rate' => 300],
+            ];
+            $subtotal = 0;
             
-            $invoice = Invoice::firstOrCreate([
-                'patient_id' => $patient->id,
-                'invoice_date' => now()->subDays(rand(0, 90))->toDateString(),
+            foreach ($items as $index => $item) {
+                $items[$index]['qty'] = ($i % 3) + 1;
+                $items[$index]['subtotal'] = $item['rate'] * $items[$index]['qty'];
+                $subtotal += $items[$index]['subtotal'];
+            }
+
+            $invoice = Invoice::updateOrCreate([
+                'invoice_no' => 'SEED-INV-' . str_pad($i + 1, 5, '0', STR_PAD_LEFT),
             ], [
-                'invoice_number' => 'INV-' . time() . '-' . rand(1000, 9999),
-                'due_date' => now()->addDays(30)->toDateString(),
-                'status' => $status,
+                'patient_id' => $patient->id,
+                'invoice_date' => now()->subDays(($i * 2) % 90)->toDateString(),
+                'status' => ['Unpaid', 'Partial', 'Paid', 'Cancelled'][$i % 4],
+                'subtotal' => $subtotal,
+                'discount' => 0,
+                'tax' => 0,
+                'net_total' => $subtotal,
                 'notes' => 'Medical services rendered',
-                'is_active' => true,
+                'created_by' => $createdBy,
             ]);
             
-            // Add 2-5 items per invoice
-            $numItems = rand(2, 5);
-            for ($j = 0; $j < $numItems; $j++) {
-                $service = $services->isNotEmpty() ? $services->random() : (object) ['id' => null, 'price' => 500];
-                $quantity = rand(1, 3);
-                $itemAmount = ($service->price ?? 500) * $quantity;
-                $amount += $itemAmount;
-                
-                InvoiceItem::firstOrCreate([
+            foreach ($items as $index => $item) {
+                InvoiceItem::updateOrCreate([
                     'invoice_id' => $invoice->id,
-                    'service_id' => $service->id ?? null,
+                    'ref_id' => 'SEED-ITEM-' . str_pad($index + 1, 2, '0', STR_PAD_LEFT),
                 ], [
-                    'quantity' => $quantity,
-                    'unit_price' => $service->price ?? 500,
-                    'total' => $itemAmount,
+                    'item_type' => $item['item_type'],
+                    'description' => $item['description'],
+                    'qty' => $item['qty'],
+                    'rate' => $item['rate'],
+                    'subtotal' => $item['subtotal'],
                 ]);
             }
-            
-            // Update invoice amount
-            $invoice->update(['amount' => $amount]);
         }
     }
 }

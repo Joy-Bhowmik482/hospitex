@@ -1,0 +1,402 @@
+.hospitex-print-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid #d5e0e8;
+    border-radius: 0.625rem;
+    background: #fff;
+    color: #155e57;
+    padding: 0.625rem 0.875rem;
+    font: 600 0.875rem/1.25rem Inter, ui-sans-serif, system-ui, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.hospitex-print-button:hover,
+.hospitex-print-button:focus-visible {
+    border-color: #9dc9bf;
+    background: #f0faf7;
+    box-shadow: 0 2px 8px rgb(21 94 87 / 10%);
+}
+
+.hospitex-print-button:focus-visible {
+    outline: 2px solid #197c6b;
+    outline-offset: 2px;
+}
+
+.hospitex-print-button [data-print-icon] {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: 0 0 auto;
+}
+
+.hospitex-print-brand,
+.hospitex-print-footer {
+    display: none;
+}
+
+.hospitex-print-dialog {
+    width: min(1120px, calc(100vw - 32px));
+    max-width: none;
+    max-height: min(900px, calc(100dvh - 32px));
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #dbe4eb;
+    border-radius: 18px;
+    background: #f5f7fa;
+    color: #17212f;
+    box-shadow: 0 24px 80px rgb(15 23 42 / 28%);
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.hospitex-print-dialog::backdrop {
+    background: rgb(15 23 42 / 56%);
+    backdrop-filter: blur(3px);
+}
+
+.hospitex-print-dialog[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+.hospitex-print-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #e2e8f0;
+    background: #fff;
+}
+
+.hospitex-print-dialog-header h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.hospitex-print-dialog-header p {
+    margin: 0.2rem 0 0;
+    color: #64748b;
+    font-size: 0.8125rem;
+}
+
+.hospitex-print-close {
+    border: 0;
+    background: transparent;
+    color: #475569;
+    padding: 0.5rem;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.hospitex-print-dialog-body {
+    display: grid;
+    grid-template-columns: minmax(290px, 360px) minmax(0, 1fr);
+    gap: 1rem;
+    min-height: 0;
+    padding: 1rem;
+}
+
+.hospitex-print-settings {
+    overflow: auto;
+    padding: 1rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.hospitex-print-settings fieldset {
+    min-width: 0;
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+}
+
+.hospitex-print-settings legend {
+    margin-bottom: 0.5rem;
+    color: #334155;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.hospitex-print-settings label {
+    display: block;
+    margin: 0 0 0.35rem;
+    color: #475569;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.hospitex-print-settings select,
+.hospitex-print-settings input[type="number"] {
+    width: 100%;
+    min-height: 2.35rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #fff;
+    color: #17212f;
+    padding: 0.4rem 0.55rem;
+    font: inherit;
+    font-size: 0.8125rem;
+}
+
+.hospitex-print-setting-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+}
+
+.hospitex-print-custom-size {
+    display: none;
+    margin-top: 0.65rem;
+}
+
+.hospitex-print-custom-size.is-visible {
+    display: grid;
+}
+
+.hospitex-print-toggle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem 0.75rem;
+}
+
+.hospitex-print-toggle {
+    display: flex !important;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 !important;
+    font-weight: 500 !important;
+}
+
+.hospitex-print-toggle input {
+    accent-color: #197c6b;
+}
+
+.hospitex-print-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.hospitex-print-dialog-actions button {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    padding: 0.625rem 0.875rem;
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    cursor: pointer;
+}
+
+.hospitex-print-dialog-actions .hospitex-print-submit {
+    border-color: #197c6b;
+    background: #197c6b;
+    color: #fff;
+}
+
+.hospitex-print-help {
+    margin: -0.5rem 0 1rem;
+    color: #64748b;
+    font-size: 0.7rem;
+    line-height: 1.45;
+}
+
+.hospitex-print-preview-wrap {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    align-items: center;
+    overflow: auto;
+    padding: 1rem;
+    border: 1px solid #dbe3eb;
+    border-radius: 12px;
+    background:
+        radial-gradient(#cbd5e1 0.7px, transparent 0.7px) 0 0 / 12px 12px,
+        #e9edf2;
+}
+
+.hospitex-print-preview-label {
+    align-self: stretch;
+    margin-bottom: 0.75rem;
+    color: #64748b;
+    font-size: 0.75rem;
+}
+
+.hospitex-print-preview {
+    width: 100%;
+    min-height: 0;
+    flex: 1 0 420px;
+    border: 0;
+    background: transparent;
+}
+
+.hospitex-print-dialog [hidden] {
+    display: none !important;
+}
+
+[data-print-generated-row][hidden] {
+    display: none !important;
+}
+
+@media (max-width: 760px) {
+    .hospitex-print-dialog-body {
+        grid-template-columns: 1fr;
+        overflow: auto;
+    }
+
+    .hospitex-print-settings {
+        overflow: visible;
+    }
+
+    .hospitex-print-preview-wrap {
+        min-height: 440px;
+    }
+}
+
+@media print {
+    @page {
+        margin: 12mm;
+    }
+
+    html,
+    body {
+        min-width: 0 !important;
+        margin: 0 !important;
+        background: #fff !important;
+    }
+
+    body {
+        color: #111827;
+        font-size: 10pt;
+        -webkit-print-color-adjust: economy;
+        print-color-adjust: economy;
+    }
+
+    .app-header,
+    .app-footer,
+    nav,
+    button,
+    [role="toolbar"],
+    [data-print-exclude],
+    .no-print,
+    a.hospitex-print-button,
+    form:not(#invoiceForm),
+    .hospitex-print-dialog,
+    .skip-link {
+        display: none !important;
+    }
+
+    .hospitex-print-brand {
+        display: flex !important;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.625rem;
+        border-bottom: 1px solid #cbd5e1;
+        color: #111827;
+    }
+
+    .hospitex-print-brand-identity {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        min-width: 0;
+    }
+
+    .hospitex-print-logo {
+        width: auto;
+        max-width: 42px;
+        max-height: 38px;
+        object-fit: contain;
+        flex: 0 0 auto;
+    }
+
+    .hospitex-print-brand-identity strong,
+    .hospitex-print-brand-identity span,
+    .hospitex-print-document-meta span,
+    .hospitex-print-document-meta strong {
+        display: block;
+    }
+
+    .hospitex-print-brand-identity strong {
+        font-size: 12pt;
+    }
+
+    .hospitex-print-brand-identity span,
+    .hospitex-print-document-meta {
+        color: #475569;
+        font-size: 8pt;
+        line-height: 1.4;
+    }
+
+    .hospitex-print-document-meta {
+        text-align: right;
+    }
+
+    .hospitex-print-document-meta strong {
+        color: #111827;
+        font-size: 10pt;
+    }
+
+    .hospitex-print-contact {
+        display: flex !important;
+        gap: 0.5rem;
+    }
+
+    .hospitex-print-footer {
+        display: flex !important;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 1rem;
+        padding-top: 0.4rem;
+        border-top: 1px solid #cbd5e1;
+        color: #64748b;
+        font-size: 7.5pt;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    tfoot {
+        display: table-footer-group;
+    }
+
+    tr,
+    img,
+    figure,
+    .panel,
+    .card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    * {
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+}

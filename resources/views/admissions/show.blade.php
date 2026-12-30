@@ -29,7 +29,7 @@
         <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
                 <h2 class="text-2xl font-semibold text-slate-800">
-                    Admission #{{ $admission->admission_no }}
+                    <span data-print-reference-source>Admission #{{ $admission->admission_no }}</span>
                 </h2>
                 <p class="mt-1 text-sm text-slate-500">Admission details and patient information</p>
             </div>

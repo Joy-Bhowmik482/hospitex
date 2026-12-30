@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>{{ $report->name }}</title>
     <style>
-        body { font-family: Arial, sans-serif; color: #1f2937; margin: 0; padding: 0; background: #f8fafc; }
+        body { font-family: Inter, Arial, sans-serif; font-size: 14px; line-height: 1.5; color: #1f2937; margin: 0; padding: 0; background: #f8fafc; }
         .page { max-width: 900px; margin: 0 auto; padding: 28px; background: #ffffff; }
         .header { margin-bottom: 24px; }
         .header h1 { font-size: 28px; margin: 0 0 8px; }
@@ -25,6 +25,7 @@
 <body>
     <div class="page">
         <div class="header">
+            <x-report.brand />
             <p style="font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #6b7280; margin-bottom: 8px;">Report</p>
             <h1>{{ $report->name }}</h1>
             <p>{{ ucfirst($report->type) }} report generated on {{ $report->created_at->format('M d, Y H:i') }}.</p>

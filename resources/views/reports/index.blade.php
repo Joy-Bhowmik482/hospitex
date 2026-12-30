@@ -5,10 +5,15 @@
 <div class="min-h-screen bg-slate-50 py-10 px-4">
     <div class="max-w-7xl mx-auto space-y-8">
         <!-- Page Header -->
-        <div class="mb-8">
-            <h1 class="text-4xl font-bold text-slate-900">Reports Center</h1>
-            <p class="mt-2 text-slate-600">Access and manage all hospital reports, analytics, and data exports</p>
-        </div>
+        <x-listing-header
+            title="Reports Center"
+            description="Access and manage hospital reports, analytics, and data exports."
+            section="Analytics"
+            :total="$reports->total()"
+            record-label="report"
+            :create-url="route('reports.create')"
+            create-label="Generate Report"
+        />
 
         <!-- Quick Stats -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -165,11 +170,11 @@
 
         <!-- All Reports List -->
         <div>
-            <div class="flex items-center justify-between mb-6">
+            <div class="mb-6 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <h2 class="text-2xl font-bold text-slate-900">All Generated Reports</h2>
-                <form method="GET" class="flex gap-2">
-                    <input type="text" name="search" placeholder="Search reports..." value="{{ $search }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Search</button>
+                <form method="GET" class="flex w-full min-w-0 gap-2 sm:w-auto">
+                    <input type="text" name="search" placeholder="Search reports..." value="{{ $search }}" class="w-full min-w-0 rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent sm:w-64">
+                    <button type="submit" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Search</button>
                 </form>
             </div>
 
@@ -242,12 +247,7 @@
                 </table>
             </div>
 
-            <!-- Pagination -->
-            @if($reports->lastPage() > 1)
-                <div class="mt-6">
-                    {{ $reports->links() }}
-                </div>
-            @endif
+            <x-pagination :paginator="$reports" label="reports" />
         </div>
     </div>
 </div>

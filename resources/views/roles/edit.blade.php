@@ -57,6 +57,25 @@
                 </div>
             </div>
 
+            <div class="border-b border-slate-200 pb-6">
+                <h3 class="text-lg font-semibold text-slate-800 mb-4">Module Permissions</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    @foreach ($permissions as $permission)
+                        <label class="flex items-start gap-3 rounded-lg border border-slate-200 p-3">
+                            <input type="checkbox" name="permission_ids[]" value="{{ $permission->id }}"
+                                @checked(in_array($permission->id, old('permission_ids', $role->permissions->pluck('id')->all())))>
+                            <span>
+                                <span class="block text-sm font-medium text-slate-800">{{ $permission->name }}</span>
+                                <span class="block text-xs text-slate-500">{{ $permission->module }}</span>
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+                @error('permission_ids')
+                    <span class="text-red-500 text-sm mt-2">{{ $message }}</span>
+                @enderror
+            </div>
+
             <!-- Form Actions -->
             <div class="flex items-center justify-between pt-6">
                 <a href="{{ route('roles.index') }}" class="bg-slate-500 text-white font-semibold py-2 px-6 rounded-lg hover:bg-slate-600 transition">

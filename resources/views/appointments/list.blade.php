@@ -2,25 +2,24 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto">
-    <!-- Page Header -->
-    <div class="mb-8 flex items-center justify-between">
-        <div>
-            <h2 class="text-3xl font-bold text-slate-800 mb-2">Appointments List</h2>
-            <p class="text-slate-600">View and manage patient appointments.</p>
-        </div>
+    <x-listing-header
+        title="Appointments List"
+        section="Scheduling"
+        description="Review patient visits, assigned clinicians, and appointment status."
+        :total="$appointments->total()"
+        record-label="appointment"
+        :secondary-url="route('appointments.queue')"
+        secondary-label="View queue"
+        :create-url="route('appointments.create')"
+        create-label="New appointment"
+    />
 
-        <div class="flex gap-3">
-            <a href="{{ route('appointments.queue') }}"
-               class="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:shadow-lg transform hover:-translate-y-0.5 transition duration-200">
-                📊 View Queue
-            </a>
-
-            <a href="{{ route('appointments.create') }}"
-               class="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:shadow-lg transform hover:-translate-y-0.5 transition duration-200">
-                ➕ New Appointment
-            </a>
+    @if ($todayFilter)
+        <div class="mb-6 flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800" role="status">
+            <span>Showing appointments scheduled for today.</span>
+            <a href="{{ route('appointments.index') }}" class="font-semibold underline">View all appointments</a>
         </div>
-    </div>
+    @endif
 
     @if($appointments->count() > 0)
         <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
@@ -142,14 +141,7 @@
                 </table>
             </div>
 
-            <div class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex items-center justify-between">
-                <p class="text-sm text-slate-600">
-                    Showing
-                    <span class="font-semibold text-slate-800">{{ $appointments->count() }}</span> appointments
-                </p>
-
-                {{ $appointments->links() }}
-            </div>
+            <x-pagination :paginator="$appointments" label="appointments" />
         </div>
     @else
         <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-12 text-center">

@@ -3,21 +3,31 @@
 @section('content')
 
 <div class="max-w-7xl mx-auto">
-    <!-- Page Header -->
-    <div class="mb-8 flex items-center justify-between">
-        <div>
-            <h2 class="text-3xl font-bold text-slate-800">Insurance Providers</h2>
-            <p class="text-slate-500 mt-1">Manage insurance and corporate billing providers</p>
-        </div>
-        <a href="{{ route('insurance-providers.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition">
-            ➕ Add Provider
-        </a>
-    </div>
+    <x-listing-header
+        title="Insurance Providers"
+        section="Billing"
+        description="Manage insurance and corporate billing providers."
+        :total="$insuranceProviders->total()"
+        record-label="provider"
+        :create-url="route('insurance-providers.create')"
+        create-label="Add provider"
+    />
 
-    <!-- Search & Filter -->
-    <div class="mb-6">
-        <input type="text" placeholder="Search providers..." class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-    </div>
+    <form method="GET" action="{{ route('insurance-providers.index') }}" class="listing-toolbar" role="search" aria-label="Search insurance providers">
+        <x-query-inputs :query="collect(request()->query())->reject(fn ($value, $key) => in_array($key, ['page', 'search'], true))->all()" />
+        <label class="listing-search-field">
+            <span class="sr-only">Search providers</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <circle cx="10.8" cy="10.8" r="6.8"/>
+                <path d="m16 16 5 5"/>
+            </svg>
+            <input type="search" name="search" value="{{ $search }}" placeholder="Provider, code, contact, or email">
+        </label>
+        <button type="submit" class="listing-filter-submit">Search</button>
+        @if ($search !== '')
+            <a class="listing-clear-filters" href="{{ route('insurance-providers.index', ['per_page' => request('per_page')]) }}">Clear search</a>
+        @endif
+    </form>
 
     <!-- Table -->
     <div class="bg-white rounded-lg shadow-md overflow-hidden">
@@ -52,13 +62,16 @@
                                     {{ $provider->is_active ? '✓ Active' : '✕ Inactive' }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-sm space-x-2">
-                                <a href="{{ route('insurance-providers.show', $provider) }}" class="text-blue-600 hover:text-blue-800">View</a>
-                                <a href="{{ route('insurance-providers.edit', $provider) }}" class="text-yellow-600 hover:text-yellow-800">Edit</a>
-                                <form action="{{ route('insurance-providers.destroy', $provider) }}" method="POST" style="display:inline">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" onclick="return confirm('Are you sure?')" class="text-red-600 hover:text-red-800">Delete</button>
-                                </form>
+                            <td class="px-6 py-4 text-sm">
+                                <div class="flex items-center gap-1 whitespace-nowrap">
+                                    <x-action-button action="view" :href="route('insurance-providers.show', $provider)" :label="'View '.$provider->name" />
+                                    <x-action-button action="edit" :href="route('insurance-providers.edit', $provider)" :label="'Edit '.$provider->name" />
+                                    <form action="{{ route('insurance-providers.destroy', $provider) }}" method="POST" class="inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <x-action-button action="delete" type="submit" :label="'Delete '.$provider->name" />
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -71,10 +84,7 @@
         </div>
     </div>
 
-    <!-- Pagination -->
-    <div class="mt-6">
-        {{ $insuranceProviders->links() }}
-    </div>
+    <x-pagination :paginator="$insuranceProviders" label="insurance providers" />
 </div>
 
 @endsection

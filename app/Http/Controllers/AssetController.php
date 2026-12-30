@@ -10,10 +10,21 @@ class AssetController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $assets = Asset::all();
-        return view('assets.list', compact('assets'));
+        $assets = Asset::orderBy('id')->paginate($this->perPage($request))->withQueryString();
+        $assetStats = Asset::query()
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw("SUM(CASE WHEN status = 'Active' THEN 1 ELSE 0 END) as active")
+            ->selectRaw("SUM(CASE WHEN status = 'Maintenance' THEN 1 ELSE 0 END) as maintenance")
+            ->first();
+
+        return view('assets.list', [
+            'assets' => $assets,
+            'totalAssets' => (int) $assetStats->total,
+            'activeAssets' => (int) $assetStats->active,
+            'maintenanceAssets' => (int) $assetStats->maintenance,
+        ]);
     }
 
     /**

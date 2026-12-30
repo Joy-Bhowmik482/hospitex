@@ -15,9 +15,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // keep a single test user (create without factory to match DB schema)
-        \Illuminate\Support\Facades\Hash::make('password');
-        if (! User::where('email', 'test@example.com')->exists()) {
+        if (!app()->environment(['local', 'testing'])) {
+            $this->call(RolesPermissionsSeeder::class);
+
+            return;
+        }
+
+        if (!User::where('email', 'test@example.com')->exists()) {
             User::create([
                 'name' => 'Test User',
                 'email' => 'test@example.com',

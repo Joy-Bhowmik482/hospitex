@@ -2,16 +2,15 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto py-8">
-    <!-- Header -->
-    <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-            <h1 class="text-4xl font-bold text-slate-900">Audit Trail</h1>
-            <p class="text-slate-600 mt-2">Review all data modifications, record changes, and important system actions.</p>
-        </div>
-        <a href="{{ route('activity-logs.index') }}" class="inline-flex items-center justify-center rounded-2xl border border-slate-300 bg-white px-6 py-3 text-slate-700 font-semibold hover:bg-slate-50 transition">
-            ← Back to Logs
-        </a>
-    </div>
+    <x-listing-header
+        title="Audit Trail"
+        description="Review data modifications, record changes, and important system actions."
+        section="Activity Logs"
+        :total="$logs->total()"
+        record-label="activity log"
+        :secondary-url="route('activity-logs.index')"
+        secondary-label="Back to Logs"
+    />
 
     <!-- Statistics -->
     <div class="mb-8 grid gap-4 md:grid-cols-4">
@@ -187,10 +186,7 @@
             </div>
         </div>
 
-        <!-- Pagination -->
-        <div class="mt-6">
-            {{ $logs->links() }}
-        </div>
+        <x-pagination :paginator="$logs" label="activity logs" />
     @endif
 </div>
 @endsection

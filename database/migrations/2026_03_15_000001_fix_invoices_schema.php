@@ -28,8 +28,7 @@ return new class extends Migration
         // Add indexes for frequently queried columns
         Schema::table('invoices', function (Blueprint $table) {
             // Check if indexes exist before adding
-            $indexes = \DB::select("SHOW INDEX FROM invoices WHERE Key_name IN ('invoices_status_index', 'invoices_invoice_date_index', 'invoices_patient_id_index')");
-            $indexNames = collect($indexes)->pluck('Key_name')->unique()->toArray();
+            $indexNames = collect(Schema::getIndexes('invoices'))->pluck('name')->all();
 
             if (!in_array('invoices_status_index', $indexNames)) {
                 $table->index('status');
@@ -48,16 +47,18 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('invoices', function (Blueprint $table) {
-            // Drop department column
+        $indexNames = collect(Schema::getIndexes('invoices'))->pluck('name')->all();
+
+        Schema::table('invoices', function (Blueprint $table) use ($indexNames) {
             if (Schema::hasColumn('invoices', 'department')) {
                 $table->dropColumn('department');
             }
 
-            // Drop indexes
-            $table->dropIndex('invoices_status_index');
-            $table->dropIndex('invoices_invoice_date_index');
-            $table->dropIndex('invoices_patient_id_index');
+            foreach (['invoices_status_index', 'invoices_invoice_date_index', 'invoices_patient_id_index'] as $indexName) {
+                if (in_array($indexName, $indexNames, true)) {
+                    $table->dropIndex($indexName);
+                }
+            }
         });
     }
 };

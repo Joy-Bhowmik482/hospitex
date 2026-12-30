@@ -3,16 +3,15 @@
 @section('content')
 
 <div class="max-w-7xl mx-auto">
-    <!-- Page Header -->
-    <div class="mb-8 flex items-center justify-between">
-        <div>
-            <h2 class="text-3xl font-bold text-slate-800 mb-2">Room Management</h2>
-            <p class="text-slate-600">Manage hospital rooms and their configurations.</p>
-        </div>
-        <a href="{{ route('rooms.create') }}" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:shadow-lg transform hover:-translate-y-0.5 transition duration-200">
-            + Add New Room
-        </a>
-    </div>
+    <x-listing-header
+        title="Rooms"
+        description="Manage hospital rooms and their configurations."
+        section="Facilities"
+        :total="$rooms->total()"
+        record-label="room"
+        :create-url="route('rooms.create')"
+        create-label="Add Room"
+    />
 
     <!-- Success Message -->
     @if (session('success'))
@@ -89,4 +88,5 @@
     @endif
 </div>
 
+<x-pagination :paginator="$rooms" label="rooms" />
 @endsection

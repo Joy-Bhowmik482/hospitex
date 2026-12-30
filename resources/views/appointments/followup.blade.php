@@ -8,6 +8,7 @@
     @include('appointments.partials._header', [
         'title' => 'Follow-up Appointments',
         'subtitle' => 'Schedule and manage follow-up appointments',
+        'total' => $appointments->total(),
         'actions' => [
             [
                 'label' => '➕ Schedule Follow-up',
@@ -169,13 +170,7 @@
                 </table>
             </div>
 
-            <!-- Pagination Footer -->
-            <div class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex items-center justify-between">
-                <p class="text-sm text-slate-600">
-                    Showing <span class="font-semibold text-slate-800">{{ $appointments->total() }}</span> follow-ups
-                </p>
-                {{ $appointments->links() }}
-            </div>
+            <x-pagination :paginator="$appointments" label="follow-up appointments" />
 
         </div>
 

@@ -24,8 +24,13 @@ class LoginController extends Controller
         ]);
 
         // Attempt login
-        if (Auth::attempt($request->only('email', 'password'))) {
+        if (Auth::attempt([
+            'email' => $request->input('email'),
+            'password' => $request->input('password'),
+            'is_active' => true,
+        ])) {
             $request->session()->regenerate();
+
             return redirect()->route('dashboard');
         }
 
@@ -44,4 +49,3 @@ class LoginController extends Controller
         return redirect()->route('login');
     }
 }
-

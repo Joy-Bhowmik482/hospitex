@@ -4,26 +4,26 @@
 
 <div class="max-w-7xl mx-auto">
     <!-- Page Header -->
-    <div class="mb-8">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="text-3xl font-bold text-slate-800 mb-2">Maintenance Schedule</h2>
+    <div class="mb-8 listing-page-header">
+        <div class="listing-page-heading">
+            <div class="listing-page-copy">
+                <span class="listing-page-eyebrow">Operations</span>
+                <h1 class="text-3xl font-bold text-slate-800 mb-2">Maintenance Schedule</h1>
                 <p class="text-slate-600">Manage equipment maintenance and servicing schedules</p>
             </div>
-            <div class="flex gap-3">
-                <button class="bg-slate-100 text-slate-700 font-semibold py-3 px-4 rounded-lg hover:bg-slate-200 transition flex items-center gap-2">
+            <div class="listing-page-actions flex gap-3">
+                <div class="listing-header-total" aria-label="{{ number_format($maintenanceSchedules->total()) }} maintenance schedules">
+                    <strong>{{ number_format($maintenanceSchedules->total()) }}</strong>
+                    <span>maintenance schedules</span>
+                </div>
+                <button type="button" class="listing-secondary-action">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                     </svg>
                     Export
                 </button>
-                <button class="bg-slate-100 text-slate-700 font-semibold py-3 px-4 rounded-lg hover:bg-slate-200 transition flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
-                    </svg>
-                    Print
-                </button>
-                <a href="{{ route('maintenance-schedules.create') }}" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:shadow-lg transform hover:-translate-y-0.5 transition duration-200 flex items-center gap-2">
+                <x-print-button class="listing-secondary-action" />
+                <a href="{{ route('maintenance-schedules.create') }}" class="listing-primary-action">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                     </svg>
@@ -311,4 +311,5 @@
     @endif
 </div>
 
+<x-pagination :paginator="$maintenanceSchedules" label="maintenance schedules" />
 @endsection

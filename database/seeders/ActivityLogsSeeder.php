@@ -56,7 +56,7 @@ class ActivityLogsSeeder extends Seeder
                     'record_id' => $event['record_id'],
                 ],
                 [
-                    'ip' => '127.0.0.1',
+                    'ip_address' => '127.0.0.1',
                     'user_agent' => 'Seeder/ActivityLogsSeeder',
                     'meta' => $event['meta'],
                 ]

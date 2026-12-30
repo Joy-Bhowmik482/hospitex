@@ -67,6 +67,16 @@ class Patient extends BaseModel
     {
         return $this->hasMany(Admission::class);
     }
+
+    public function labOrders()
+    {
+        return $this->hasMany(LabOrder::class);
+    }
+
+    public function invoices()
+    {
+        return $this->hasMany(Invoice::class);
+    }
 }
 
 

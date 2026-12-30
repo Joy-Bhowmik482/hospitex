@@ -33,7 +33,15 @@ class EnhancedInventoryItemsSeeder extends Seeder
         ];
 
         foreach ($items as $item) {
-            InventoryItem::firstOrCreate(['code' => $item['code']], $item + ['is_active' => true]);
+            InventoryItem::updateOrCreate(
+                ['sku' => $item['code']],
+                [
+                    'name' => $item['name'],
+                    'unit' => $item['unit'],
+                    'qty_on_hand' => $item['quantity'],
+                    'reorder_level' => max(1, (int) ($item['quantity'] * 0.1)),
+                ]
+            );
         }
     }
 }

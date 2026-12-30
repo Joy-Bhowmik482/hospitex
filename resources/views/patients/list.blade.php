@@ -3,16 +3,15 @@
 @section('content')
 
 <div class="max-w-7xl mx-auto">
-    <!-- Page Header -->
-    <div class="mb-8 flex items-center justify-between">
-        <div>
-            <h2 class="text-3xl font-bold text-slate-800 mb-2">Patient List</h2>
-            <p class="text-slate-600">View, edit, or delete patient records from the system.</p>
-        </div>
-        <a href="{{ route('patients.create') }}" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:shadow-lg transform hover:-translate-y-0.5 transition duration-200">
-            + Add New Patient
-        </a>
-    </div>
+    <x-listing-header
+        title="Patient List"
+        section="Patient care"
+        description="Review patient profiles and key contact information."
+        :total="$patients->total()"
+        record-label="patient"
+        :create-url="route('patients.create')"
+        create-label="Add patient"
+    />
 
     <!-- Success Message -->
     @if (session('success'))
@@ -24,14 +23,12 @@
 
     <!-- No Patients Message -->
     @if ($patients->isEmpty())
-        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-12 text-center">
-            <div class="text-6xl mb-4">🏥</div>
-            <h3 class="text-xl font-semibold text-slate-800 mb-2">No Patients Found</h3>
-            <p class="text-slate-600 mb-6">There are no patients in the system yet. Click the button below to add a new patient.</p>
-            <a href="{{ route('patients.create') }}" class="inline-block bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-2 px-6 rounded-lg hover:shadow-lg transition">
-                Add Your First Patient
-            </a>
-        </div>
+        <x-listing-empty
+            title="No patients found"
+            description="There are no patient records yet. Add a patient to begin managing care."
+            :action-url="route('patients.create')"
+            action-label="Add first patient"
+        />
     @else
         <!-- Patient List Table -->
         <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
@@ -128,14 +125,8 @@
                 </table>
             </div>
 
-            <!-- Table Footer with Record Count -->
-            <div class="bg-slate-50 border-t border-slate-200 px-6 py-4">
-                <p class="text-sm text-slate-600">
-                    Showing <span class="font-semibold text-slate-800">{{ $patients->count() }}</span> of <span class="font-semibold text-slate-800">{{ $patients->count() }}</span> patients
-                </p>
-            </div>
+            <x-pagination :paginator="$patients" label="patients" />
         </div>
     @endif
 </div>
-
 @endsection

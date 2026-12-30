@@ -1,54 +1,65 @@
 @extends('includePage')
 
+@section('title', 'Search | Hospitex')
+
 @section('content')
-<div class="max-w-6xl mx-auto py-10">
-    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 p-8">
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-slate-900">Search results for “{{ $query }}”</h1>
-            <p class="text-slate-600 mt-2">Showing quick matches from patients, appointments, and inventory.</p>
+<section aria-labelledby="search-title">
+    <header class="dashboard-intro">
+        <div>
+            <h1 id="search-title">Search Hospitex</h1>
+            @if ($query !== '')
+                <p>Results matching <strong>{{ $query }}</strong>.</p>
+            @else
+                <p>Search patients, staff, appointments, laboratory orders, invoices, inventory, and reports.</p>
+            @endif
         </div>
+    </header>
 
-        @if (empty($query))
-            <div class="text-slate-600">Enter a search term to get started.</div>
-        @else
-            <div class="grid gap-8 lg:grid-cols-3">
-                <div class="space-y-4">
-                    <h2 class="text-xl font-semibold text-slate-800">Patients</h2>
-                    @forelse($results['patients'] as $patient)
-                        <div class="rounded-2xl border border-slate-200 p-4">
-                            <a href="{{ route('patients.show', $patient) }}" class="text-blue-600 hover:underline">{{ $patient->first_name }} {{ $patient->last_name }}</a>
-                            <p class="text-slate-500 text-sm">{{ $patient->email }} · {{ $patient->phone }}</p>
-                        </div>
+    @if ($query === '')
+        <div class="dashboard-panel">
+            <p class="dashboard-empty">Enter a name, record number, status, or identifier in the search bar above.</p>
+        </div>
+    @else
+        <div class="search-results-grid">
+            @foreach ($groups as $group)
+                <section class="search-results-panel" aria-labelledby="search-{{ $group['key'] }}">
+                    <h2 id="search-{{ $group['key'] }}">
+                        {{ $group['title'] }}
+                        <span class="text-sm font-normal text-slate-500">({{ $results[$group['key']]->count() }})</span>
+                    </h2>
+                    @forelse ($results[$group['key']] as $record)
+                        @php
+                            $label = match ($group['key']) {
+                                'patients' => trim($record->first_name . ' ' . $record->last_name),
+                                'doctors' => $record->name,
+                                'appointments' => $record->appointment_no,
+                                'lab_orders' => $record->order_no,
+                                'invoices' => $record->invoice_no,
+                                'inventory_items' => $record->name,
+                                'reports' => $record->name,
+                                default => 'Record',
+                            };
+                            $details = match ($group['key']) {
+                                'patients' => $record->email ?: $record->phone,
+                                'doctors' => $record->specialization ?: $record->department?->name,
+                                'appointments' => trim(($record->patient?->first_name ?? '') . ' ' . ($record->patient?->last_name ?? '')) . ' · ' . $record->status,
+                                'lab_orders' => trim(($record->patient?->first_name ?? '') . ' ' . ($record->patient?->last_name ?? '')) . ' · ' . ucfirst(str_replace('_', ' ', $record->status)),
+                                'invoices' => trim(($record->patient?->first_name ?? '') . ' ' . ($record->patient?->last_name ?? '')) . ' · ' . $record->status,
+                                'inventory_items' => trim(($record->sku ?? '') . ' · ' . $record->unit),
+                                'reports' => ucfirst($record->type) . ' report',
+                                default => '',
+                            };
+                        @endphp
+                        <a class="search-result" href="{{ route($group['route'], $record) }}">
+                            {{ $label }}
+                            <span>{{ $details }}</span>
+                        </a>
                     @empty
-                        <p class="text-slate-500">No patients found.</p>
+                        <p class="search-empty">No {{ strtolower($group['title']) }} found.</p>
                     @endforelse
-                </div>
-
-                <div class="space-y-4">
-                    <h2 class="text-xl font-semibold text-slate-800">Appointments</h2>
-                    @forelse($results['appointments'] as $appointment)
-                        <div class="rounded-2xl border border-slate-200 p-4">
-                            <a href="{{ route('appointments.show', $appointment) }}" class="text-blue-600 hover:underline">Appointment #{{ $appointment->id }}</a>
-                            <p class="text-slate-500 text-sm">{{ optional($appointment->appointment_date)->format('d M Y') }} · {{ optional($appointment->appointment_time)->format('H:i') }}</p>
-                        </div>
-                    @empty
-                        <p class="text-slate-500">No appointments found.</p>
-                    @endforelse
-                </div>
-
-                <div class="space-y-4">
-                    <h2 class="text-xl font-semibold text-slate-800">Inventory</h2>
-                    @forelse($results['inventory_items'] as $item)
-                        <div class="rounded-2xl border border-slate-200 p-4">
-                            <div class="text-slate-900 font-semibold">{{ $item->name }}</div>
-                            <p class="text-slate-500 text-sm">{{ $item->category }}</p>
-                        </div>
-                    @empty
-                        <p class="text-slate-500">No inventory items found.</p>
-                    @endforelse
-                </div>
-            </div>
-        @endif
-    </div>
-</div>
+                </section>
+            @endforeach
+        </div>
+    @endif
+</section>
 @endsection

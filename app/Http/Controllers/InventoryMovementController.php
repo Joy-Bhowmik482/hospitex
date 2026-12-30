@@ -10,10 +10,36 @@ class InventoryMovementController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $movements = InventoryMovement::with(['inventoryItem', 'createdByUser'])->latest()->get();
-        return view('inventory_movements.list', compact('movements'));
+        $movements = InventoryMovement::with(['inventoryItem', 'createdByUser'])
+            ->latest()
+            ->paginate($this->perPage($request))
+            ->withQueryString();
+
+        $movementStats = InventoryMovement::query()
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw("SUM(CASE WHEN type = 'IN' THEN 1 ELSE 0 END) as stock_in")
+            ->selectRaw("SUM(CASE WHEN type = 'OUT' THEN 1 ELSE 0 END) as stock_out")
+            ->selectRaw('SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as this_month', [now()->startOfMonth()])
+            ->first();
+        $totalMovements = (int) $movementStats->total;
+        $stockInCount = (int) $movementStats->stock_in;
+        $stockOutCount = (int) $movementStats->stock_out;
+        $thisMonthCount = (int) $movementStats->this_month;
+        $recentMovements = InventoryMovement::with(['inventoryItem', 'createdByUser'])
+            ->latest()
+            ->limit(5)
+            ->get();
+
+        return view('inventory_movements.list', compact(
+            'movements',
+            'totalMovements',
+            'stockInCount',
+            'stockOutCount',
+            'thisMonthCount',
+            'recentMovements',
+        ));
     }
 
     /**

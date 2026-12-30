@@ -31,18 +31,15 @@
 
 <div class="max-w-7xl mx-auto py-8">
 
-    <!-- Header -->
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4">
-        <div>
-            <h1 class="text-3xl font-bold text-slate-800">Doctor Schedules</h1>
-            <p class="text-slate-500 mt-1">Manage doctor availability and working time slots</p>
-        </div>
-
-        <a href="{{ route('doctor-schedules.create') }}"
-           class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl font-semibold shadow-md transition">
-            + Add Schedule
-        </a>
-    </div>
+    <x-listing-header
+        title="Doctor Schedules"
+        description="Manage doctor availability and working time slots."
+        section="Scheduling"
+        :total="$schedules->total()"
+        record-label="schedule"
+        :create-url="route('doctor-schedules.create')"
+        create-label="Add Schedule"
+    />
 
     <!-- Success -->
     @if(session('success'))
@@ -194,4 +191,5 @@
 
 </div>
 
+<x-pagination :paginator="$schedules" label="schedules" />
 @endsection

@@ -3,16 +3,15 @@
 @section('content')
 
 <div class="max-w-7xl mx-auto">
-    <!-- Page Header -->
-    <div class="mb-8 flex items-center justify-between">
-        <div>
-            <h2 class="text-3xl font-bold text-slate-800 mb-2">Bed Management</h2>
-            <p class="text-slate-600">Manage all beds and their availability status.</p>
-        </div>
-        <a href="{{ route('beds.create') }}" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:shadow-lg transform hover:-translate-y-0.5 transition duration-200">
-            + Add New Bed
-        </a>
-    </div>
+    <x-listing-header
+        title="Bed Management"
+        section="Inpatient care"
+        description="Monitor bed availability and room assignments."
+        :total="$beds->total()"
+        record-label="bed"
+        :create-url="route('beds.create')"
+        create-label="Add bed"
+    />
 
     <!-- Success Message -->
     @if (session('success'))
@@ -24,14 +23,12 @@
 
     <!-- No Beds Message -->
     @if ($beds->isEmpty())
-        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-12 text-center">
-            <div class="text-6xl mb-4">🛏️</div>
-            <h3 class="text-xl font-semibold text-slate-800 mb-2">No Beds Found</h3>
-            <p class="text-slate-600 mb-6">There are no beds in the system yet. Click the button below to add a new bed.</p>
-            <a href="{{ route('beds.create') }}" class="inline-block bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-2 px-6 rounded-lg hover:shadow-lg transition">
-                Add Your First Bed
-            </a>
-        </div>
+        <x-listing-empty
+            title="No beds found"
+            description="There are no beds configured for inpatient care yet."
+            :action-url="route('beds.create')"
+            action-label="Add first bed"
+        />
     @else
         <!-- Beds Table -->
         <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
@@ -90,4 +87,5 @@
     @endif
 </div>
 
+<x-pagination :paginator="$beds" label="beds" />
 @endsection

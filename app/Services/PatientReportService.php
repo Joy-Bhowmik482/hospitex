@@ -91,7 +91,7 @@ class PatientReportService extends BaseReportService
         if ($this->startDate) $query->where('created_at', '>=', $this->startDate);
         if ($this->endDate) $query->where('created_at', '<=', $this->endDate);
 
-        $patients = $query->paginate(20);
+        $patients = $query->orderBy('id')->paginate($this->perPage)->withQueryString();
 
         return [
             'patients' => $patients,

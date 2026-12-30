@@ -10,9 +10,9 @@ class WardController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $wards = Ward::with('rooms')->get();
+        $wards = Ward::with('rooms')->orderBy('id')->paginate($this->perPage($request))->withQueryString();
         return view('wards.list', compact('wards'));
     }
 

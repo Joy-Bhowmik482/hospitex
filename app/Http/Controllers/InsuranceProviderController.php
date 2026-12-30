@@ -7,10 +7,23 @@ use Illuminate\Http\Request;
 
 class InsuranceProviderController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $insuranceProviders = InsuranceProvider::paginate(10);
-        return view('insurance-providers.list', compact('insuranceProviders'));
+        $search = trim((string) $request->query('search', ''));
+        $query = InsuranceProvider::query();
+
+        if ($search !== '') {
+            $query->where(function ($providers) use ($search): void {
+                $providers->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('code', 'like', '%'.$search.'%')
+                    ->orWhere('contact', 'like', '%'.$search.'%')
+                    ->orWhere('email', 'like', '%'.$search.'%');
+            });
+        }
+
+        $insuranceProviders = $query->orderBy('id')->paginate($this->perPage($request))->withQueryString();
+
+        return view('insurance-providers.list', compact('insuranceProviders', 'search'));
     }
 
     public function create()
